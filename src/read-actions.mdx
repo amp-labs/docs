@@ -21,7 +21,7 @@ To read an object, you need to specify:
 Use the provider's API name for `objectName`, not the name shown in their app. For example, Salesforce shows "Product", but its API name is `Product2`.
 </Warning>
 
-If an installation's [config](/concepts#config) sets its own `schedule`, it takes priority over the one in `amp.yaml`, so changing `schedule` here won't affect that installation. Setting `schedule: ""` is the same as leaving it out: no scheduled reads run for that object, and if there's no `backfill` either, nothing is read until you [trigger a read](#trigger-a-read).
+If an installation's [config](/concepts#how-config-overrides-a-revision) sets its own `schedule`, it takes priority over the one in `amp.yaml`, so changing `schedule` here won't affect that installation. Setting `schedule: ""` is the same as leaving it out: no scheduled reads run for that object, and if there's no `backfill` either, nothing is read until you [trigger a read](#trigger-a-read).
 
 <Accordion title="Cron schedule examples">
 
@@ -383,7 +383,7 @@ Put the object you want to read in the URL. The request body takes:
 - **`untilTimestamp`** (optional): read records up to this UTC time.
 
 ```bash
-curl --location 'https://read.withampersand.com/v1/projects/<PROJECT_ID>/integrations/<INTEGRATION_ID>/objects/contact' \
+curl --location 'https://read.ampersand.ai/v1/projects/<PROJECT_ID>/integrations/<INTEGRATION_ID>/objects/contact' \
 --header 'X-Api-Key: YOUR_AMPERSAND_KEY' \
 --header 'Content-Type: application/json' \
 --data '{
