@@ -54,7 +54,7 @@ Repeat these steps for each customer connection in Nango.
       --header "Authorization: Bearer <nango-api-key>"
     ```
 
-    Here, `connectionId` is the customer's Nango connection ID, and `nangoIntegrationId` is the unique key of your Nango integration. You need `credentials.access_token`, `credentials.refresh_token`, and `credentials.expires_at` from the response. Your Nango API key needs permission to read connection credentials. If the access token has expired, Nango refreshes it before returning it. If Nango returns `424`, it can no longer refresh the connection, and that customer needs to reconnect through Ampersand.
+    Here, `connectionId` is the customer's Nango connection ID, and `nangoIntegrationId` is the unique key of your Nango integration. You need `credentials.access_token`, `credentials.refresh_token`, and `credentials.expires_at` from the response. Your Nango API key needs permission to read connection credentials.
   </Step>
   <Step title="Import the tokens into Ampersand">
     Call [Generate connection](/reference/connection/generate-a-new-connection) with the tokens. For `groupRef`, use the ID your app uses for this customer, such as their org or company ID. `consumerRef` is also required: use the ID of the user in your app who connected the account.
@@ -80,9 +80,7 @@ Repeat these steps for each customer connection in Nango.
       }'
     ```
 
-    When you import a HubSpot connection, Ampersand uses the tokens to look up the HubSpot account. If the access token has expired, Ampersand refreshes it, so the import works as long as the refresh token is valid.
-
-    Save the connection `id` from the response.
+    The access token can be expired, as long as the refresh token is valid. Save the connection `id` from the response.
 
     <Warning>
     Each customer can have only one connection per provider, identified by its `groupRef` and `consumerRef`. If an import fails, for example because the refresh token is invalid, the connection is still saved. Before you retry, or if you run the import again for a customer you've already migrated, [delete the connection](/reference/connection/delete-a-connection) first. Otherwise the import fails because the connection already exists.
