@@ -3,7 +3,7 @@ title: "Migrate from Nango"
 description: "Move your customers' existing connections from Nango to Ampersand without asking them to reconnect."
 ---
 
-You can move your customers' existing connections from Nango to Ampersand without asking them to reconnect. You export each customer's tokens from Nango and import them into Ampersand. The examples on this page use HubSpot. Other OAuth providers follow similar steps, but some need extra fields when you import a connection, such as `providerWorkspaceRef`.
+You can move your customers' existing connections from Nango to Ampersand without asking them to reconnect. You export each customer's tokens from Nango and import them into Ampersand. The examples on this page use HubSpot. Other OAuth providers follow similar steps, but some need extra fields when you import a connection. For example, Shopify needs `providerWorkspaceRef`.
 
 ## Set up your Ampersand project
 
@@ -17,7 +17,11 @@ You can move your customers' existing connections from Nango to Ampersand withou
     For a HubSpot project app, add it to the `redirectUrls` array in `src/app/app-hsmeta.json`.
   </Step>
   <Step title="Add your OAuth app to Ampersand">
-    In the [Provider Apps](https://dashboard.withampersand.com/projects/_/provider-apps) page, add the same OAuth app's client ID, client secret, and scopes. Ampersand needs the same app so that it can refresh your customers' existing tokens.
+    In the [Provider Apps](https://dashboard.withampersand.com/projects/_/provider-apps) page, add the same OAuth app's client ID, client secret, and scopes. Ampersand needs the same app so that it can refresh your customers' existing tokens. Add it before you import any connections, or the import fails.
+
+    <Note>
+    If your Nango integration uses Nango's managed app instead of your own, Ampersand can't refresh those tokens, so those customers need to reconnect through Ampersand. If you create a new HubSpot app, accept HubSpot's Acceptable Use Policy in the app's **Distribution** tab first. Until you do, HubSpot shows "The app could not be installed because the app developer has not signed the acceptable use policy" when customers try to connect.
+    </Note>
   </Step>
   <Step title="Create an API key">
     In the [API Keys](https://dashboard.withampersand.com/projects/_/api-keys) page, create an API key with the **Server or CLI** scope.
@@ -50,10 +54,10 @@ Repeat these steps for each customer connection in Nango.
       --header "Authorization: Bearer <nango-api-key>"
     ```
 
-    Here, `connectionId` is the customer's Nango connection ID, and `nangoIntegrationId` is the unique key of your Nango integration. You need `credentials.access_token`, `credentials.refresh_token`, and `credentials.expires_at` from the response.
+    Here, `connectionId` is the customer's Nango connection ID, and `nangoIntegrationId` is the unique key of your Nango integration. You need `credentials.access_token`, `credentials.refresh_token`, and `credentials.expires_at` from the response. Your Nango API key needs permission to read connection credentials. If the access token has expired, Nango refreshes it before returning it. If Nango returns `424`, it can no longer refresh the connection, and that customer needs to reconnect through Ampersand.
   </Step>
   <Step title="Import the tokens into Ampersand">
-    Call [Generate connection](/reference/connection/generate-a-new-connection) with the tokens. For `groupRef`, use the ID your app uses for this customer, such as their org or company ID.
+    Call [Generate connection](/reference/connection/generate-a-new-connection) with the tokens. For `groupRef`, use the ID your app uses for this customer, such as their org or company ID. `consumerRef` is also required: use the ID of the user in your app who connected the account.
 
     ```bash
     curl --request POST \
@@ -76,9 +80,13 @@ Repeat these steps for each customer connection in Nango.
       }'
     ```
 
-    Import the tokens right after you export them. When you import a HubSpot connection, Ampersand uses the access token to look up the HubSpot account and user, and the import fails if the token has expired.
+    When you import a HubSpot connection, Ampersand uses the tokens to look up the HubSpot account. If the access token has expired, Ampersand refreshes it, so the import works as long as the refresh token is valid.
 
     Save the connection `id` from the response.
+
+    <Warning>
+    Each customer can have only one connection per provider, identified by its `groupRef` and `consumerRef`. If an import fails, for example because the refresh token is invalid, the connection is still saved. Before you retry, or if you run the import again for a customer you've already migrated, [delete the connection](/reference/connection/delete-a-connection) first. Otherwise the import fails because the connection already exists.
+    </Warning>
   </Step>
   <Step title="Create an installation">
     Call [Create installation](/reference/installation/create-a-new-installation) with the connection ID. Use the ID of the integration you deployed, which you can find in the Ampersand Dashboard.
@@ -117,3 +125,21 @@ Repeat these steps for each customer connection in Nango.
     A `200` response means the migrated connection works.
   </Step>
 </Steps>
+
+## Troubleshooting
+
+| Error | Cause and fix |
+|---|---|
+| HubSpot: "The app could not be installed because the app developer has not signed the acceptable use policy" | Accept HubSpot's Acceptable Use Policy in your app's **Distribution** tab, then connect again. |
+| Nango: `424` | Nango can no longer refresh this connection. Ask the customer to reconnect through Ampersand. |
+| Ampersand: `422` "Request body is invalid" | A required field is missing from the import, such as `groupRef` or `consumerRef`. |
+| Ampersand: `422` "provider app not found" | Add your OAuth app on the [Provider Apps](https://dashboard.withampersand.com/projects/_/provider-apps) page, then import again. |
+| Ampersand: `500` "duplicate key value violates unique constraint" | This customer already has a connection, from an earlier or failed import. [Delete the connection](/reference/connection/delete-a-connection), then import again. |
+| Ampersand: `500` "missing or invalid refresh token" | The refresh token isn't valid for the OAuth app you added to Ampersand. Export the tokens from Nango again and check that Nango uses the same app. The failed import still saved a connection, so delete it before you retry. |
+| Proxy: `400` "Failed to get the correct installation" | No installation matches the `x-amp-group-ref` and `x-amp-integration-name` headers. Check that they match the installation you created. |
+
+## After you migrate
+
+For HubSpot, the Nango connection keeps working after you import its tokens, because HubSpot keeps the same refresh token when Nango or Ampersand refreshes the access token. You can move your app over to Ampersand gradually, then delete the connection in Nango when you no longer need it.
+
+Some other providers issue a new refresh token on every refresh, which makes the previous one stop working. For those providers, stop using the Nango connection as soon as you import its tokens into Ampersand.

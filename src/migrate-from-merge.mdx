@@ -5,8 +5,8 @@ description: "Move your integrations from Merge to Ampersand, and switch from po
 
 Merge and Ampersand handle your customers' data differently:
 
-- **Merge** syncs your customers' data into its own common models and stores it. Your app typically polls Merge's API for changes.
-- **Ampersand** reads data from each provider and delivers it to your [destination](/destinations), such as a webhook. You store the data in your own database or warehouse.
+- **Merge** syncs your customers' data into its own common models and stores it. Your app typically gets a webhook when Merge finishes a sync, then fetches the changed records from Merge's API.
+- **Ampersand** reads data from each provider and delivers it to your [destination](/destinations/overview), such as a webhook. You store the data in your own database or warehouse.
 
 ## Set up your Ampersand project
 
@@ -15,7 +15,7 @@ Merge and Ampersand handle your customers' data differently:
     Add an OAuth app for each provider you integrate with. See the [provider guides](/provider-guides/overview) for each provider's steps.
   </Step>
   <Step title="Set up a destination">
-    Create a webhook endpoint in your app and add it as a [destination](/destinations). Decide where you'll store the data, such as your database or warehouse.
+    Create a webhook endpoint in your app and add it as a [destination](/destinations/overview). Decide where you'll store the data, such as your database or warehouse.
   </Step>
   <Step title="Define your schema">
     Instead of Merge's common models, you define your own schema with [object and field mappings](/object-and-field-mapping). For example, map Salesforce's `account` and HubSpot's `companies` to one `company` object in your app.
@@ -46,14 +46,14 @@ Merge's documentation doesn't describe a way to export your customers' OAuth tok
 
 <Steps>
   <Step title="Replace polling with webhook handlers">
-    With Merge, you poll for changes after a webhook notification. With Ampersand, the records arrive in your webhook. Large results come as a download URL instead, as described in [Webhooks](/destinations/webhooks).
+    With Merge, you fetch changes from Merge's API after a sync webhook. With Ampersand, the records arrive in your webhook, and one message can contain several records. If a record is over 300KB, the message contains a download URL (`resultInfo.downloadUrl`) instead, as described in [Webhooks](/destinations/webhooks).
 
     ```javascript
-    // Merge (simplified): Poll after webhook notification
+    // Merge (simplified): Fetch changes after a sync webhook
     app.post('/merge-webhook', async (req, res) => {
       const contacts = await merge.crm.contacts.list({
-        modified_after: lastSync,
-        include_remote_data: true
+        modifiedAfter: lastSync,
+        includeRemoteData: true
       });
       await db.contacts.bulkUpsert(contacts);
       res.sendStatus(200);
@@ -61,12 +61,13 @@ Merge's documentation doesn't describe a way to export your customers' OAuth tok
 
     // Ampersand: Data arrives in webhook
     app.post('/webhook/contacts', async (req, res) => {
-      const { mappedFields, fields, raw } = req.body.result[0];
-      await db.contacts.upsert({
-        ...mappedFields,
-        ...fields,
-        providerData: raw
-      });
+      for (const { mappedFields, fields, raw } of req.body.result) {
+        await db.contacts.upsert({
+          ...mappedFields,
+          ...fields,
+          providerData: raw
+        });
+      }
       res.sendStatus(200);
     });
     ```
@@ -74,14 +75,16 @@ Merge's documentation doesn't describe a way to export your customers' OAuth tok
     Each record has three parts:
 
     - `mappedFields`: fields you mapped, under your names, such as `company_name`.
-    - `fields`: fields you selected but didn't map. Keys are lowercase.
+    - `fields`: fields you selected but didn't map. Keys are usually lowercase.
     - `raw`: the provider's original response, unchanged, like Merge's `remote_data`.
 
-    A field is in either `mappedFields` or `fields`, never both. Values in `fields` can differ from `raw`, for example after value mappings.
+    A field is in either `mappedFields` or `fields`, not both, unless the mapping uses a nested path. Values in `fields` can differ from `raw`, for example after value mappings.
   </Step>
 
   <Step title="Add real-time updates with subscribe actions">
-    If your provider supports them, add a [subscribe action](/subscribe-actions) to get changes as they happen. It uses the fields and mappings of the matching read object:
+    If your provider supports them, add a [subscribe action](/subscribe-actions) to get changes as they happen. It uses the fields and mappings of the matching read object, and some providers need extra setup first, as described in [Subscribe actions](/subscribe-actions).
+
+    For example, in the sample's Salesforce integration (`salesforce_unified`), add this next to its `read` block to get an event when a deal's value or stage changes:
 
     ```yaml
     subscribe:
@@ -92,17 +95,19 @@ Merge's documentation doesn't describe a way to export your customers' OAuth tok
           updateEvent:
             enabled: always
             requiredWatchFields:
-              - amount
+              - value
               - stage
     ```
+
+    `value` and `stage` are the sample's mapped names for Salesforce's `amount` and `stagename` fields.
 
     Handle events in your webhook:
 
     ```javascript
-    const { subscribeEventType, mappedFields } = req.body.result[0];
-
-    if (subscribeEventType === 'update' && mappedFields.stage === 'Closed Won' /* your customer's stage name */) {
-      await triggerSalesWorkflow(mappedFields);
+    for (const { subscribeEventType, mappedFields } of req.body.result) {
+      if (subscribeEventType === 'update' && mappedFields.stage === 'Closed Won' /* your customer's stage name */) {
+        await triggerSalesWorkflow(mappedFields);
+      }
     }
     ```
   </Step>
