@@ -11,7 +11,7 @@ This connector supports:
 
 - [Read Actions](/read-actions), including full historic backfill. **Please note that incremental read is only supported for `jobs`, `jobs/history`, `jobs/custom-fields`, `contacts/custom-fields`, `estimates/sections`, and `company-settings/custom-fields`.**
 - [Write Actions](/write-actions).
-- [Subscribe Actions](/subscribe-actions). Ampersand creates and updates the AccuLynx webhook subscription on your behalf when the customer installs your integration — no manual webhook setup is required in the AccuLynx UI. Please see [subscribe actions section](#subscribe-actions) to an overview of which AccuLynx webhook topics are included.
+- [Subscribe Actions](/subscribe-actions). Ampersand creates and updates the AccuLynx webhook subscription on your behalf when the customer installs your integration — no manual webhook setup is required in the AccuLynx UI. Please see [subscribe actions events](#subscribe-action-events) for an overview of which AccuLynx webhook topics are included.
 - [Proxy Actions](/proxy-actions), using the base URL `https://api.acculynx.com`.
 
 ### Supported objects
@@ -131,7 +131,7 @@ export function renderCellValue(value) {
 
 **Subscribe events:** create and update are supported directly on `contacts` and `jobs`. The other 6 subscribe-enabled objects in the table above are subscribed via [`otherEvents`](/subscribe-actions#other-events) under their parent `contacts` or `jobs` object in your `amp.yaml`. AccuLynx emits additional `jobs` change topics too — financial, appointment, category, trade/work-type, and more — which you subscribe to the same way. See AccuLynx's [webhook topics reference](https://apidocs.acculynx.com/reference/gettopics) for the full list.
 
-### Subscribe actions
+### Subscribe action events
 
 AccuLynx has a number of webhook topics, here's how they map to the events in Ampersand's subscribe actions.
 
