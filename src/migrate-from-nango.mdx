@@ -20,7 +20,7 @@ You can move your customers' existing connections from Nango to Ampersand withou
     In the [Provider Apps](https://dashboard.withampersand.com/projects/_/provider-apps) page, add the same OAuth app's client ID, client secret, and scopes. Ampersand needs the same app so that it can refresh your customers' existing tokens. Add it before you import any connections, or the import fails.
 
     <Note>
-    If your Nango integration uses Nango's managed app instead of your own, Ampersand can't refresh those tokens, so those customers need to reconnect through Ampersand. If you create a new HubSpot app, accept HubSpot's Acceptable Use Policy in the app's **Distribution** tab first. Until you do, HubSpot shows "The app could not be installed because the app developer has not signed the acceptable use policy" when customers try to connect.
+    If your Nango integration uses Nango's managed app instead of your own, Ampersand can't refresh those tokens, so those customers need to reconnect through Ampersand.
     </Note>
   </Step>
   <Step title="Create an API key">
@@ -83,7 +83,7 @@ Repeat these steps for each customer connection in Nango.
     The access token can be expired, as long as the refresh token is valid. Save the connection `id` from the response.
 
     <Warning>
-    Each customer can have only one connection per provider, identified by its `groupRef` and `consumerRef`. If an import fails, for example because the refresh token is invalid, the connection is still saved. Before you retry, or if you run the import again for a customer you've already migrated, [delete the connection](/reference/connection/delete-a-connection) first. Otherwise the import fails because the connection already exists.
+    Each customer (`groupRef` and `consumerRef`) can have only one connection per provider, and a failed import still saves one. Before you retry or import a customer again, [delete the connection](/reference/connection/delete-a-connection).
     </Warning>
   </Step>
   <Step title="Create an installation">
