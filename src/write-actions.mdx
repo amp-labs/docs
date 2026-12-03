@@ -210,6 +210,26 @@ curl --location 'https://write.ampersand.ai/v1/projects/<YOUR_PROJECT_ID_OR_NAME
 
 </Accordion>
 
+### Write as a specific user
+
+A group can have more than one installation of the same integration, one per user, for example with [Google Workspace delegation](/provider-guides/google-workspace-delegation). To choose which user's installation to write with, add `consumerRef` to the request body, using the `consumerRef` from when that user installed:
+
+```bash
+curl --location 'https://write.ampersand.ai/v1/projects/<PROJECT_ID>/integrations/<INTEGRATION_ID>/objects/<OBJECT_NAME>' \
+--header 'X-Api-Key: YOUR_AMPERSAND_KEY' \
+--header 'Content-Type: application/json' \
+--data '{
+    "groupRef": "customer-123",
+    "consumerRef": "user-456",
+    "type": "create",
+    "record": {
+        ...
+    }
+}'
+```
+
+If you leave out `consumerRef`, Ampersand uses the group's first installation. If no installation matches the `groupRef` and `consumerRef`, the request fails with a 404.
+
 ### Batch write
 
 Batch write allows you to create or update multiple records in a single API call. This is useful when you need to write large amounts of data efficiently. You can include 1-100 records per batch.

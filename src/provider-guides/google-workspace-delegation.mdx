@@ -112,6 +112,18 @@ Use the Connection ID when calling the [Create Installation endpoint](/reference
 
 Repeat the above steps for each user in the Google Workspace whose data this integration needs to access.
 
+#### 3. Choose the user when you write or trigger a read
+
+All of these installations share one `groupRef`, so pass the user's `consumerRef` along with the `groupRef` when you call the [Write API](/write-actions#write-as-a-specific-user) or [trigger a read](/read-actions#trigger-a-read). Ampersand then uses that user's installation. If you leave out `consumerRef`, Ampersand uses the group's first installation, which may belong to a different user.
+
+```json
+{
+  "groupRef": "g0-ref",
+  "consumerRef": "c0-ref",
+  "mode": "async"
+}
+```
+
 ## Using the connector
 
 To start integrating with Google (Workspace Delegation):

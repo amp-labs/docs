@@ -378,6 +378,7 @@ Call the [trigger read API](/reference/read/trigger-a-read) when you want Ampers
 Put the object you want to read in the URL. The request body takes:
 
 - **`groupRef`** (required): the customer whose data to read, the same ID you used when they installed.
+- **`consumerRef`** (optional): the user whose installation to read with, when the group has more than one installation of the integration, such as one per user with [Google Workspace delegation](/provider-guides/google-workspace-delegation). Use the `consumerRef` from when they installed. If you leave it out, Ampersand uses the group's first installation. If no installation matches the `groupRef` and `consumerRef`, the request fails with a 404.
 - **`mode`** (required): always `async`.
 - **`sinceTimestamp`** (optional): read records from this UTC time. If you leave it out, Ampersand reads all records, which is a full historic read.
 - **`untilTimestamp`** (optional): read records up to this UTC time.
