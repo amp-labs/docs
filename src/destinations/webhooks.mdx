@@ -16,7 +16,7 @@ Check out our [OpenAPI spec](https://github.com/amp-labs/openapi/blob/main/webho
 For read actions, Ampersand attaches results to a webhook message in two ways:
 
 1) **Inline**: In most cases, the result is directly included in the webhook's `result` field. If a read action returns a large number of records, you might receive multiple webhooks in quick succession, each delivering a subset of the data. Read more about [message frequency](#handling-the-message-frequency) here.
-2) **URL**: If a single record in the result set is over 300KB, it becomes too big to be sent over a webhook. In this case, the result won't be included inline. Instead, the webhook message will contain a signed download URL in `resultInfo.downloadUrl`. **The URL expires after 15 minutes.**
+2) **URL**: If a single record in the result set is over 300KB, it becomes too big to be sent over a webhook. In this case, the result won't be included inline. Instead, the webhook message will contain a signed download URL in `resultInfo.downloadUrl`. **The URL expires after 7 days.**
 
 `resultInfo.type` indicates how the result is attached to the message:
 
@@ -256,7 +256,7 @@ If you are using the Node.js framework [Express](https://expressjs.com) in your 
 
 ### Handling the message frequency
 
-By default, Ampersand will send you at most 1000 webhook messages per second across all your destinations. If you wish to change this limit, please contact `support@withampersand.com`. Alternatively, you can set the delivery mode to [on request](/read-actions#on-request-deprecated) to only get webhook messages when you request for them via an API call.
+By default, Ampersand will send you at most 1000 webhook messages per second across all your destinations. If you wish to change this limit, please contact `support@withampersand.com`. Alternatively, you can set the delivery mode to [on request](/read-actions#delivery-modes-deprecated) to only get webhook messages when you request for them via an API call.
 
 ## Webhook signature verification
 

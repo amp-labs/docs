@@ -128,7 +128,7 @@ subscribe:
 
 ### Ticketing unified API
 
-Standardize tickets across Jira, Linear, Zendesk, and ServiceNow:
+You can use Ampersand to standardize tickets across Jira, Linear, Zendesk, and ServiceNow, for example:
 
 <CodeGroup>
 ```yaml Jira
@@ -161,13 +161,57 @@ Standardize tickets across Jira, Linear, Zendesk, and ServiceNow:
     "remote_id": "LIN-123",
     "title": "Fix bug",
     "status": "in_progress"
-  },
-  "raw": {
-    "id": "LIN-123",
-    "title": "Fix bug",
-    "state": { "name": "In Progress" },
-    "priority": 2,
-    "assignee": { "id": "user-456" }
+  }
+}
+```
+
+</CodeGroup>
+
+### CRM unified API
+
+You can use Ampersand to standardize companies, contacts and deals across Salesforce, HubSpot and Zoho. You can see a full example [on GitHub](https://github.com/amp-labs/samples/blob/main/unifiedCRM/amp.yaml), and a shortened example below:
+
+<CodeGroup>
+```yaml Salesforce
+- objectName: opportunity
+  mapToName: deal
+  requiredFields:
+    - fieldName: name
+      mapToName: name
+    - fieldName: description
+      mapToName: description
+    - fieldName: amount
+      mapToName: value
+    - fieldName: ownerid
+      mapToName: owner
+    - fieldName: stagename
+      mapToName: stage
+```
+
+```yaml HubSpot
+- objectName: deals
+  mapToName: deal
+  requiredFields:
+    - fieldName: dealname
+      mapToName: name
+    - fieldName: description
+      mapToName: description
+    - fieldName: amount
+      mapToName: value
+    - fieldName: hubspot_owner_id
+      mapToName: owner
+    - fieldName: dealstage
+      mapToName: stage
+```
+
+```json Result
+{
+  "mappedFields": {
+    "name": "BigCo Deal Expansion",
+    "description": "Deal Expansion for BigCo",
+    "value": 1000000,
+    "owner": "3a32ed53-9315-4d9f-8657-13f46a8642fd",
+    "stage": "Closed Won"
   }
 }
 ```
