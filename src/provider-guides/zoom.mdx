@@ -12,54 +12,56 @@ This connector supports:
 - [Write Actions](/write-actions).
 - [Proxy Actions](/proxy-actions), using the base URL `https://api.zoom.us`.
 
-### Notes
-
-- The following objects don't support full historic backfill: `meeting_activities_report`, `meetings_report`, `operation_logs_report`, `recordings`, `recordings_report`, `telephone_report`, `upcoming_events_report` and `users_report`. By default, the last 29 days are read. To read further back, set a longer `defaultPeriod` in the object's [backfill configuration](/read-actions#limited-time-backfill).
-
 ### Supported objects
 
 The Zoom connector supports reading from the following objects:
 
-{/* TODO: The connector's incremental set lists "activities", which matches no read object. If it should be "activities_report", fix it in amp-labs/connectors and mark activities_report as supporting incremental read. */}
+{/*
+TODO: The connector's incremental set lists "activities", which matches no read object. If it should be "activities_report", fix it in amp-labs/connectors and mark activities_report as supporting incremental read.
+}
+{/* TODO(CON-3661): uncomment once these have been renamed in codebase and renamed here also. 
+- [activities_report](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/activities)
+- [contacts_groups](https://developers.zoom.us/docs/api/users/#api-1/tag/contact-groups/get/contacts/groups)
+- [devices_groups](https://developers.zoom.us/docs/api/meetings/#api-1/tag/devices/get/devices/groups)
+- [meeting_activities_report](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/meeting_activities) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
+- [operation_logs_report](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/operationlogs) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
+- [recordings_report](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/cloud_recording) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
+- [telephone_report](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/telephone) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
+- [tsp](https://developers.zoom.us/docs/api/meetings/#api-1/tag/tsp/get/users/{userId}/tsp)
+- [upcoming_events_report](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/upcoming_events) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
+*/}
 
-- [activities_report](https://developers.zoom.us/docs/api/meetings/#tag/reports/GET/report/activities)
-- [archive_files](https://developers.zoom.us/docs/api/meetings/#tag/archiving/GET/archive_files) (supports incremental read)
-- [billing_report](https://developers.zoom.us/docs/api/meetings/#tag/reports/GET/report/billing)
-- [contacts_groups](https://developers.zoom.us/docs/api/users/#tag/contact-groups/get/contacts/groups)
-- [devices](https://developers.zoom.us/docs/api/meetings/#tag/devices/GET/devices)
-- [devices_groups](https://developers.zoom.us/docs/api/meetings/#tag/devices/get/devices/groups)
-- [groups](https://developers.zoom.us/docs/api/users/#tag/groups/get/groups)
-- [h323_devices](https://developers.zoom.us/docs/api/meetings/#tag/h323-devices/POST/h323/devices)
-- [meeting_activities_report](https://developers.zoom.us/docs/api/meetings/#tag/reports/get/report/meeting_activities) (supports incremental read)
-- [meeting_summaries](https://developers.zoom.us/docs/api/meetings/#tag/summaries/get/meetings/meeting_summaries) (supports incremental read)
-- [meeting_templates](https://developers.zoom.us/docs/api/meetings/#tag/templates/get/users/{userId}/meeting_templates)
-- [meetings](https://developers.zoom.us/docs/api/meetings/#tag/meetings/get/users/{userId}/meetings) (supports incremental read)
-- [meetings_report](https://developers.zoom.us/docs/api/meetings/#tag/reports/get/report/users/{userId}/meetings) (supports incremental read)
-- [operation_logs_report](https://developers.zoom.us/docs/api/meetings/#tag/reports/get/report/operationlogs) (supports incremental read)
-- [phones](https://developers.zoom.us/docs/api/meetings/#tag/sip-phone/get/sip_phones/phones)
-- [recordings](https://developers.zoom.us/docs/api/meetings/#tag/cloud-recording/get/users/{userId}/recordings) (supports incremental read)
-- [recordings_report](https://developers.zoom.us/docs/api/meetings/#tag/reports/get/report/cloud_recording) (supports incremental read)
-- [telephone_report](https://developers.zoom.us/docs/api/meetings/#tag/reports/get/report/telephone) (supports incremental read)
-- [tracking_fields](https://developers.zoom.us/docs/api/meetings/#tag/tracking-field)
-- [tsp](https://developers.zoom.us/docs/api/meetings/#tag/tsp/get/users/{userId}/tsp)
-- [upcoming_events_report](https://developers.zoom.us/docs/api/meetings/#tag/reports/get/report/upcoming_events) (supports incremental read)
-- [upcoming_meetings](https://developers.zoom.us/docs/api/meetings/#tag/meetings/get/users/{userId}/upcoming_meetings)
-- [users](https://developers.zoom.us/docs/api/users/#tag/users/get/users)
-- [users_report](https://developers.zoom.us/docs/api/meetings/#tag/reports/get/report/users) (supports incremental read)
-- [webinars](https://developers.zoom.us/docs/api/meetings/#tag/webinars/get/users/{userId}/webinars)
+- [billing_report](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/billing)
+- [devices](https://developers.zoom.us/docs/api/meetings/#api-1/tag/devices/get/devices)
+- [groups](https://developers.zoom.us/docs/api/users/#api-1/tag/groups/get/groups)
+- [h323_devices](https://developers.zoom.us/docs/api/meetings/#api-1/tag/h323-devices/get/h323/devices)
+- [meeting_summaries](https://developers.zoom.us/docs/api/meetings/#api-1/tag/summaries/get/meetings/meeting_summaries) (supports incremental read)
+- [meeting_templates](https://developers.zoom.us/docs/api/meetings/#api-1/tag/templates/get/users/{userId}/meeting_templates)
+- [meetings](https://developers.zoom.us/docs/api/meetings/#api-1/tag/meetings/get/users/{userId}/meetings) (supports incremental read)
+- [phones](https://developers.zoom.us/docs/api/meetings/#api-1/tag/sip-phone/get/sip_phones/phones)
+- [recordings](https://developers.zoom.us/docs/api/meetings/#api-1/tag/cloud-recording/get/users/{userId}/recordings) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
+- [tracking_fields](https://developers.zoom.us/docs/api/meetings/#api-1/tag/tracking-field/get/tracking_fields)
+- [upcoming_meetings](https://developers.zoom.us/docs/api/meetings/#api-1/tag/meetings/get/users/{userId}/upcoming_meetings)
+- [users](https://developers.zoom.us/docs/api/users/#api-1/tag/users/get/users)
+- [users_report](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/users) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
+- [webinars](https://developers.zoom.us/docs/api/meetings/#api-1/tag/webinars/get/users/{userId}/webinars)
 
 The Zoom connector supports writing to the following objects:
 
-{/* TODO: The connector has a write path for meetings but leaves it out of its supported write objects. Add meetings here if amp-labs/connectors adds it. */}
+{/*
+TODO: The connector has a write path for meetings but leaves it out of its supported write objects since it's not fully working. Add meetings here if amp-labs/connectors adds it.
+}
+{/* TODO(CON-3661): uncomment once these have been renamed in codebase and renamed here also. 
+- [contacts_groups](https://developers.zoom.us/docs/api/users/#api-1/tag/contact-groups/post/contacts/groups)
+- [tsp](https://developers.zoom.us/docs/api/meetings/#api-1/tag/tsp/post/users/{userId}/tsp)
+*/}
 
-- [contacts_groups](https://developers.zoom.us/docs/api/users/#tag/contact-groups/get/contacts/groups)
-- [devices](https://developers.zoom.us/docs/api/meetings/#tag/devices/GET/devices)
-- [groups](https://developers.zoom.us/docs/api/users/#tag/groups/get/groups)
-- [h323_devices](https://developers.zoom.us/docs/api/meetings/#tag/h323-devices/POST/h323/devices)
-- [tracking_fields](https://developers.zoom.us/docs/api/meetings/#tag/tracking-field)
-- [tsp](https://developers.zoom.us/docs/api/meetings/#tag/tsp/get/users/{userId}/tsp)
-- [users](https://developers.zoom.us/docs/api/users/#tag/users/get/users)
-- [webinars](https://developers.zoom.us/docs/api/meetings/#tag/webinars/get/users/{userId}/webinars)
+- [devices](https://developers.zoom.us/docs/api/meetings/#api-1/tag/devices/post/devices)
+- [groups](https://developers.zoom.us/docs/api/users/#api-1/tag/groups/post/groups)
+- [h323_devices](https://developers.zoom.us/docs/api/meetings/#api-1/tag/h323-devices/post/h323/devices)
+- [tracking_fields](https://developers.zoom.us/docs/api/meetings/#api-1/tag/tracking-field/post/tracking_fields)
+- [users](https://developers.zoom.us/docs/api/users/#api-1/tag/users/post/users)
+- [webinars](https://developers.zoom.us/docs/api/meetings/#api-1/tag/webinars/post/users/{userId}/webinars)
 
 ### Example integration
 
