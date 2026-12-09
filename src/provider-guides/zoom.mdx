@@ -8,49 +8,135 @@ title: "Zoom"
 
 This connector supports:
 
-- [Read Actions](/read-actions), including full historic backfill. Incremental reading is supported for the objects listed below. For all other objects, a full read of the Zoom instance will be done per scheduled read.
+- [Read Actions](/read-actions), including historical backfill where supported. Incremental reading is supported for the objects marked below. For all other objects, a full read of the Zoom instance will be done per scheduled read.
 - [Write Actions](/write-actions).
 - [Proxy Actions](/proxy-actions), using the base URL `https://api.zoom.us`.
 
 ### Supported objects
 
-The Zoom connector supports reading from the following objects:
+export const rows = [
+  {
+    label: "activity_logs", read: true, write: false,
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/activities",
+  }, {
+    label: "billing_report", read: true, write: false,
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/billing",
+  }, {
+    label: "contact_groups", read: true, write: true,
+    href: "https://developers.zoom.us/docs/api/users/#tag/contact-groups/get/contacts/groups",
+  }, {
+    label: "device_groups", read: true, write: false,
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/devices/get/devices/groups",
+  }, {
+    label: "devices", read: true, write: true,
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/devices/get/devices",
+  }, {
+    label: "groups", read: true, write: true,
+    href: "https://developers.zoom.us/docs/api/users/#api-1/tag/groups/get/groups",
+  }, {
+    label: "h323_devices", read: true, write: true,
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/h323-devices/get/h323/devices",
+  }, {
+    label: "meeting_activities", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/meeting_activities",
+  }, {
+    label: "meeting_summaries", read: true, write: false, footnote: 2, readDetail: "Incremental read",
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/summaries/get/meetings/meeting_summaries",
+  }, {
+    label: "meeting_templates", read: true, write: false,
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/templates/get/users/{userId}/meeting_templates",
+  }, {
+    label: "meetings", read: true, write: false, footnote: 2, readDetail: "Incremental read",
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/meetings/get/users/{userId}/meetings",
+  }, {
+    label: "operation_logs", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/operationlogs",
+  }, {
+    label: "phones", read: true, write: false,
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/sip-phone/get/sip_phones/phones",
+  }, {
+    label: "recording_reports", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/cloud_recording",
+  }, {
+    label: "recordings", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/cloud-recording/get/users/{userId}/recordings",
+  }, {
+    label: "telephone_reports", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/telephone",
+  }, {
+    label: "tracking_fields", read: true, write: true,
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/tracking-field/get/tracking_fields",
+  }, {
+    label: "tsp_accounts", read: true, write: true,
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/tsp/get/users/{userId}/tsp",
+  }, {
+    label: "upcoming_events", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/upcoming_events",
+  }, {
+    label: "upcoming_meetings", read: true, write: false,
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/meetings/get/users/{userId}/upcoming_meetings",
+  }, {
+    label: "users", read: true, write: true,
+    href: "https://developers.zoom.us/docs/api/users/#api-1/tag/users/get/users",
+  }, {
+    label: "users_report", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/users",
+  }, {
+    label: "webinars", read: true, write: true,
+    href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/webinars/get/users/{userId}/webinars",
+  },
+]
 
-- [activity_logs](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/activities)
-- [activity_logs](https://developers.zoom.us/docs/api/users/#api-1/tag/contact-groups/get/contacts/groups)
-- [billing_report](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/billing)
-- [contact_groups](https://developers.zoom.us/docs/api/users/#tag/contact-groups/get/contacts/groups)
-- [device_groups](https://developers.zoom.us/docs/api/meetings/#api-1/tag/devices/get/devices/groups)
-- [devices](https://developers.zoom.us/docs/api/meetings/#api-1/tag/devices/get/devices)
-- [groups](https://developers.zoom.us/docs/api/users/#api-1/tag/groups/get/groups)
-- [h323_devices](https://developers.zoom.us/docs/api/meetings/#api-1/tag/h323-devices/get/h323/devices)
-- [meeting_activities](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/meeting_activities) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
-- [meeting_summaries](https://developers.zoom.us/docs/api/meetings/#api-1/tag/summaries/get/meetings/meeting_summaries) (supports incremental read)
-- [meeting_templates](https://developers.zoom.us/docs/api/meetings/#api-1/tag/templates/get/users/{userId}/meeting_templates)
-- [meetings](https://developers.zoom.us/docs/api/meetings/#api-1/tag/meetings/get/users/{userId}/meetings) (supports incremental read)
-- [operation_logs](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/operationlogs) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
-- [phones](https://developers.zoom.us/docs/api/meetings/#api-1/tag/sip-phone/get/sip_phones/phones)
-- [recording_reports](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/cloud_recording) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
-- [recordings](https://developers.zoom.us/docs/api/meetings/#api-1/tag/cloud-recording/get/users/{userId}/recordings) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
-- [telephone_reports](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/telephone) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
-- [tracking_fields](https://developers.zoom.us/docs/api/meetings/#api-1/tag/tracking-field/get/tracking_fields)
-- [tsp_accounts](https://developers.zoom.us/docs/api/meetings/#api-1/tag/tsp/get/users/{userId}/tsp)
-- [upcoming_events](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/upcoming_events) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
-- [upcoming_meetings](https://developers.zoom.us/docs/api/meetings/#api-1/tag/meetings/get/users/{userId}/upcoming_meetings)
-- [users](https://developers.zoom.us/docs/api/users/#api-1/tag/users/get/users)
-- [users_report](https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/users) (supports incremental read, full historical backfill not supported, 29 days is assumed as default backfill period)
-- [webinars](https://developers.zoom.us/docs/api/meetings/#api-1/tag/webinars/get/users/{userId}/webinars)
+export const Check = () => <span>✅</span>
+export const Cross = () => <span>🚫</span>
 
-The Zoom connector supports writing to the following objects:
+export function renderCellValue(value) {
+  return value ? <Check /> : <Cross />;
+}
 
-- [activity_logs](https://developers.zoom.us/docs/api/users/#api-1/tag/contact-groups/post/contacts/groups)
-- [devices](https://developers.zoom.us/docs/api/meetings/#api-1/tag/devices/post/devices)
-- [groups](https://developers.zoom.us/docs/api/users/#api-1/tag/groups/post/groups)
-- [h323_devices](https://developers.zoom.us/docs/api/meetings/#api-1/tag/h323-devices/post/h323/devices)
-- [tracking_fields](https://developers.zoom.us/docs/api/meetings/#api-1/tag/tracking-field/post/tracking_fields)
-- [tsp_accounts](https://developers.zoom.us/docs/api/meetings/#api-1/tag/tsp/post/users/{userId}/tsp)
-- [users](https://developers.zoom.us/docs/api/users/#api-1/tag/users/post/users)
-- [webinars](https://developers.zoom.us/docs/api/meetings/#api-1/tag/webinars/post/users/{userId}/webinars)
+<div style={{width: '100%', overflowX: 'auto', display: 'block'}}>
+  <table style={{
+    width: '100%',
+    minWidth: '100%',
+    tableLayout: 'fixed',
+    textAlign: 'center',
+    borderCollapse: 'collapse',
+    display: 'table'
+  }}>
+    <thead style={{display: 'table-header-group', width: '100%'}}>
+    <tr style={{display: 'table-row', width: '100%'}}>
+      <th style={{textAlign: 'left', width: '50%'}}>Object</th>
+      <th style={{width: '25%'}}>Read</th>
+      <th style={{width: '25%'}}>Write</th>
+    </tr>
+    </thead>
+    <tbody style={{display: 'table-row-group', width: '100%'}}>
+    {[...rows]
+      .sort((a, b) => a.label.localeCompare(b.label))
+      .map((row) => (
+        <tr id={"row/" + row.label} key={row.label}>
+          <td style={{textAlign: "left"}}>
+            <a href={row.href}>{row.label}</a>
+            {row.footnote && <sup>{`[${row.footnote}]`}</sup>}
+          </td>
+          <td>
+            {renderCellValue(row.read)}
+            {row.readDetail && (
+              <div style={{fontSize: "0.9em", color: "#666", marginTop: 4}}>
+                {row.readDetail}
+              </div>
+            )}
+          </td>
+          <td>{renderCellValue(row.write)}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+
+_[1] Supports incremental read, but full historical backfill is not supported. A 29-day period is assumed as the default backfill period._
+
+_[2] Supports incremental read._
 
 ### Example integration
 
