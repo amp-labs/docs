@@ -37,31 +37,31 @@ export const rows = [
     label: "h323_devices", read: true, write: true,
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/h323-devices/get/h323/devices",
   }, {
-    label: "meeting_activities", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    label: "meeting_activities", read: true, write: false, readDetail: "Incremental [2]",
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/meeting_activities",
   }, {
-    label: "meeting_summaries", read: true, write: false, footnote: 2, readDetail: "Incremental read",
+    label: "meeting_summaries", read: true, write: false, readDetail: "Incremental [1]",
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/summaries/get/meetings/meeting_summaries",
   }, {
     label: "meeting_templates", read: true, write: false,
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/templates/get/users/{userId}/meeting_templates",
   }, {
-    label: "meetings", read: true, write: false, footnote: 2, readDetail: "Incremental read",
+    label: "meetings", read: true, write: false, readDetail: "Incremental [1]",
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/meetings/get/users/{userId}/meetings",
   }, {
-    label: "operation_logs", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    label: "operation_logs", read: true, write: false, readDetail: "Incremental [2]",
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/operationlogs",
   }, {
     label: "phones", read: true, write: false,
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/sip-phone/get/sip_phones/phones",
   }, {
-    label: "recording_reports", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    label: "recording_reports", read: true, write: false, readDetail: "Incremental [2]",
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/cloud_recording",
   }, {
-    label: "recordings", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    label: "recordings", read: true, write: false, readDetail: "Incremental [2]",
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/cloud-recording/get/users/{userId}/recordings",
   }, {
-    label: "telephone_reports", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    label: "telephone_reports", read: true, write: false, readDetail: "Incremental [2]",
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/telephone",
   }, {
     label: "tracking_fields", read: true, write: true,
@@ -70,7 +70,7 @@ export const rows = [
     label: "tsp_accounts", read: true, write: true,
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/tsp/get/users/{userId}/tsp",
   }, {
-    label: "upcoming_events", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    label: "upcoming_events", read: true, write: false, readDetail: "Incremental [2]",
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/upcoming_events",
   }, {
     label: "upcoming_meetings", read: true, write: false,
@@ -79,7 +79,7 @@ export const rows = [
     label: "users", read: true, write: true,
     href: "https://developers.zoom.us/docs/api/users/#api-1/tag/users/get/users",
   }, {
-    label: "users_report", read: true, write: false, footnote: 1, readDetail: "Incremental read",
+    label: "users_report", read: true, write: false, readDetail: "Incremental [2]",
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/users",
   }, {
     label: "webinars", read: true, write: true,
@@ -117,7 +117,6 @@ export function renderCellValue(value) {
         <tr id={"row/" + row.label} key={row.label}>
           <td style={{textAlign: "left"}}>
             <a href={row.href}>{row.label}</a>
-            {row.footnote && <sup>{`[${row.footnote}]`}</sup>}
           </td>
           <td>
             {renderCellValue(row.read)}
@@ -134,9 +133,9 @@ export function renderCellValue(value) {
   </table>
 </div>
 
-_[1] Supports incremental read, but full historical backfill is not supported. A 29-day period is assumed as the default backfill period._
+_[1] Supports incremental read._
 
-_[2] Supports incremental read._
+_[2] Supports incremental read, but full historical backfill is not supported. A 29-day period is assumed as the default backfill period._
 
 ### Example integration
 
