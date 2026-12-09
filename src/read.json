@@ -61,6 +61,11 @@
                     "type": "string",
                     "description": "The ID of the user group whose SaaS instance you'd like to read data from. This is the ID that was provided during installation creation."
                   },
+                  "consumerRef": {
+                    "type": "string",
+                    "description": "The ID of the consumer whose installation to read with, when the group has more than one installation of this integration (for example, one per user with Google Workspace delegation). This is the consumerRef that was provided during installation creation. If omitted, the first installation for the groupRef is used. If no installation matches the groupRef and consumerRef, the request fails with a 404.",
+                    "example": "user-123"
+                  },
                   "mode": {
                     "type": "string",
                     "description": "The mode of read operation. Currently only asynchronus operation is supported.",
@@ -2063,6 +2068,11 @@
           "groupRef": {
             "type": "string",
             "description": "The ID of the user group whose SaaS instance you'd like to read data from. This is the ID that was provided during installation creation."
+          },
+          "consumerRef": {
+            "type": "string",
+            "description": "The ID of the consumer whose installation to read with, when the group has more than one installation of this integration (for example, one per user with Google Workspace delegation). This is the consumerRef that was provided during installation creation. If omitted, the first installation for the groupRef is used. If no installation matches the groupRef and consumerRef, the request fails with a 404.",
+            "example": "user-123"
           },
           "mode": {
             "type": "string",
