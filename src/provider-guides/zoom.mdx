@@ -16,25 +16,25 @@ This connector supports:
 
 export const rows = [
    {
-    label: "AMPERSAND-all_meeting_instances", read: true, write: false, readDetail: "Incremental [2]",
+    label: "AMPERSAND-all_meeting_instances", read: true, write: false, labelFootnote: 3, readDetail: "Incremental [2]",
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/reports/get/report/users/{userId}/meetings",
   },{
-    label: "AMPERSAND-all_meeting_templates", read: true, write: false,
+    label: "AMPERSAND-all_meeting_templates", read: true, write: false, labelFootnote: 3,
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/templates/get/users/{userId}/meeting_templates",
   },{
-    label: "AMPERSAND-all_meetings", read: true, write: false, readDetail: "Incremental [1]",
+    label: "AMPERSAND-all_meetings", read: true, write: false, labelFootnote: 3, readDetail: "Incremental [1]",
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/meetings/get/users/{userId}/meetings",
   },{
-    label: "AMPERSAND-all_recordings", read: true, write: false, readDetail: "Incremental [2]",
+    label: "AMPERSAND-all_recordings", read: true, write: false, labelFootnote: 3, readDetail: "Incremental [2]",
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/cloud-recording/get/users/{userId}/recordings",
   }, {
-    label: "AMPERSAND-all_tsp_accounts", read: true, write: false,
+    label: "AMPERSAND-all_tsp_accounts", read: true, write: false, labelFootnote: 3,
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/tsp/get/users/{userId}/tsp",
   }, {
-    label: "AMPERSAND-all_upcoming_meetings", read: true, write: false,
+    label: "AMPERSAND-all_upcoming_meetings", read: true, write: false, labelFootnote: 3,
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/meetings/get/users/{userId}/upcoming_meetings",
   },{
-    label: "AMPERSAND-all_webinars", read: true, write: false,
+    label: "AMPERSAND-all_webinars", read: true, write: false, labelFootnote: 3,
     href: "https://developers.zoom.us/docs/api/meetings/#api-1/tag/webinars/get/users/{userId}/webinars",
   }, {
     label: "activity_logs", read: true, write: false,
@@ -136,11 +136,12 @@ export function renderCellValue(value) {
     </thead>
     <tbody style={{display: 'table-row-group', width: '100%'}}>
     {[...rows]
-      .sort((a, b) => a.label.localeCompare(b.label))
+      .sort((a, b) => (a.label < b.label ? -1 : a.label > b.label ? 1 : 0))
       .map((row) => (
         <tr id={"row/" + row.label} key={row.label}>
           <td style={{textAlign: "left"}}>
             <a href={row.href}>{row.label}</a>
+            {row.labelFootnote && <sup>{`[${row.labelFootnote}]`}</sup>}
           </td>
           <td>
             {renderCellValue(row.read)}
@@ -160,6 +161,8 @@ export function renderCellValue(value) {
 _[1] Supports incremental read._
 
 _[2] Supports incremental read, but full historical backfill is not supported. A 29-day period is assumed as the default backfill period._
+
+_[3] Each `AMPERSAND-all_` object acts like its counterpart, but operates for each user in the account instead of for `self`._
 
 ### Example integration
 
