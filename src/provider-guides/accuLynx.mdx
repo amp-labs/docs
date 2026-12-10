@@ -171,19 +171,7 @@ A job whose current status is "Follow Up" reads back as:
 - `duration` has no `endDate`. The current status hasn't ended yet, so AccuLynx fills `endDate` with the current time on every request. Keeping it would make every job look changed on every read. Use `startDate` to work out how long the job has been in this status.
 - Both fields are `null` when the job has no current status, for example when the AccuLynx account doesn't use custom workflows.
 
-To get updates when a job's status changes, add `job.milestone.status.current_changed` to `otherEvents` on `jobs` in your subscribe action, and include either field in your read fields:
-
-```yaml
-subscribe:
-  objects:
-    - objectName: jobs
-      inheritFieldsAndMapping: true
-      updateEvent:
-        enabled: always
-        watchFieldsAuto: all
-      otherEvents:
-        - job.milestone.status.current_changed
-```
+When a job's status changes, AccuLynx sends `job.milestone.status.current_changed`, which is part of the `jobs` update event (see [subscribe action events](#subscribe-action-events)). Include either field in your read fields to get the new status on the event.
 
 <Note>
   AccuLynx returns the status from a separate endpoint, so the connector makes one extra API call per job when either field is requested. Reads that don't request these fields aren't affected.
