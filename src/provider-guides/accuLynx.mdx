@@ -131,6 +131,64 @@ export function renderCellValue(value) {
 
 **Subscribe events:** create and update are supported directly on `contacts` and `jobs`. The other 6 subscribe-enabled objects in the table above are subscribed via [`otherEvents`](/subscribe-actions#other-events) under their parent `contacts` or `jobs` object in your `amp.yaml`. AccuLynx emits additional `jobs` change topics too — financial, appointment, category, trade/work-type, and more — which you subscribe to the same way. See AccuLynx's [webhook topics reference](https://apidocs.acculynx.com/reference/gettopics) for the full list.
 
+### Job milestone status
+
+AccuLynx doesn't return a job's current workflow status (a company-defined step inside a milestone, such as "Follow Up" under Prospect) as part of the job. To make it easy to use, the connector exposes it on `jobs` as two virtual fields:
+
+| Field                                  | Description                                     |
+|----------------------------------------|-------------------------------------------------|
+| `AMPERSAND-currentMilestoneStatus`     | The full status object of the current milestone |
+| `AMPERSAND-currentMilestoneStatusName` | Just the status name (e.g. `Follow Up`)         |
+
+Map them in a read action like any other job field:
+
+```yaml
+read:
+  objects:
+    - objectName: jobs
+      requiredFields:
+        - fieldName: AMPERSAND-currentMilestoneStatus
+        - fieldName: AMPERSAND-currentMilestoneStatusName
+```
+
+A job whose current status is "Follow Up" reads back as:
+
+```json
+{
+  "AMPERSAND-currentMilestoneStatus": {
+    "id": "31081f76-4a5d-4efd-8bc3-22a1a3fbb83f",
+    "_link": "https://api.acculynx.com/api/v2/jobs/<jobId>/milestones/<milestoneId>/statuses/31081f76-4a5d-4efd-8bc3-22a1a3fbb83f",
+    "name": "Follow Up",
+    "isCurrent": true,
+    "duration": { "startDate": "2023-11-10T15:00:00Z" },
+    "workflowStatus": { "id": "40be7484-ece1-4a01-9b4c-2de030d0c841", "name": "Follow Up" }
+  },
+  "AMPERSAND-currentMilestoneStatusName": "Follow Up"
+}
+```
+
+- `workflowStatus.id` is the stable key for the status, the same across all jobs in the AccuLynx account.
+- `duration` has no `endDate`. The current status hasn't ended yet, so AccuLynx fills `endDate` with the current time on every request. Keeping it would make every job look changed on every read. Use `startDate` to work out how long the job has been in this status.
+- Both fields are `null` when the job has no current status, for example when the AccuLynx account doesn't use custom workflows.
+
+To get updates when a job's status changes, add `job.milestone.status.current_changed` to `otherEvents` on `jobs` in your subscribe action, and include either field in your read fields:
+
+```yaml
+subscribe:
+  objects:
+    - objectName: jobs
+      inheritFieldsAndMapping: true
+      updateEvent:
+        enabled: always
+        watchFieldsAuto: all
+      otherEvents:
+        - job.milestone.status.current_changed
+```
+
+<Note>
+  AccuLynx returns the status from a separate endpoint, so the connector makes one extra API call per job when either field is requested. Reads that don't request these fields aren't affected.
+</Note>
+
 ### Subscribe action events
 
 AccuLynx has a number of webhook topics, here's how they map to the events in Ampersand's subscribe actions.
