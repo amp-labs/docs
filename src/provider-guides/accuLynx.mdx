@@ -171,10 +171,6 @@ A job whose current status is "Follow Up" reads back as:
 
 When a job's status changes, AccuLynx sends `job.milestone.status.current_changed`, which is part of the `jobs` update event (see [subscribe action events](#subscribe-action-events)). Include either field in your read fields to get the new status on the event.
 
-<Note>
-  AccuLynx returns the status from a separate endpoint, so the connector makes one extra API call per job when either field is requested. Reads that don't request these fields aren't affected.
-</Note>
-
 ### Subscribe action events
 
 AccuLynx has a number of webhook topics, here's how they map to the events in Ampersand's subscribe actions.
