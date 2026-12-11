@@ -167,11 +167,11 @@ Here is sample data for these 2 virtual fields:
 }
 ```
 
-Please note that `ampersand-currentmilestonestatus` omits the `endDate` from `duration` even though it is available in the AccuLynx API. This is because for the current workflow status, there is no end date yet. AccuLynx returns the current time as the end date, which is misleading, therefore Ampersand strips it from the response.
+Please note that `ampersand-currentmilestonestatus` omits the `endDate` from `duration` even though it is available in the AccuLynx API. This is because for the current workflow status, there is no end date yet. AccuLynx returns the current time as the end date, which is misleading; therefore, Ampersand strips it from the response.
 
 ### Subscribe action events
 
-AccuLynx has a number of webhook topics, here's how they map to the events in Ampersand's subscribe actions.
+AccuLynx has a number of webhook topics. Here's how they map to the events in Ampersand's subscribe actions.
 
 The create event for the `contacts` object is triggered by these topics:
 
@@ -188,7 +188,7 @@ The create event for the `jobs` object is triggered by these topics:
 
 The update event for the `jobs` object is triggered by these topics:
 
-- `job.appointments.initial_created`: Initial appointment went from non existent to exists.
+- `job.appointments.initial_created`: Initial appointment went from nonexistent to exists.
 - `job.appointments.initial_updated`: Initial appointment already existed but just had date/time change.
 - `job.category_changed`: Shows the current category for an existing job.
 - `job.contacts.primary_changed`: The primary contact changed from one Contact object to another.
@@ -200,10 +200,11 @@ The update event for the `jobs` object is triggered by these topics:
 - `job_updated`: A job was updated.
 
 The update event for the `jobs/representatives` object is triggered by these topics:
+
 - `job.representatives.company_assigned`: Sales rep went from unassigned to assigned.
 - `job.representatives.company_changed`: Sales rep changed.
 
-These topics are not included in any events, to listen to them, use the [otherEvents](/subscribe-actions#other-events) array in your amp.yaml file.
+These topics are not included in any events. To listen to them, use the [otherEvents](/subscribe-actions#other-events) array in your amp.yaml file.
 
 - `contact.custom-field.status_changed`: A custom field of the contact object has been changed in company settings.
 - `job.custom-field.status_changed`: A custom field of the job object has been changed in company settings.
@@ -214,7 +215,7 @@ These topics are not included in any events, to listen to them, use the [otherEv
 
 ### Example integration
 
-For an example manifest file of an AccuLynx integration, visit our [samples repo on Github](https://github.com/amp-labs/samples/blob/main/accuLynx/amp.yaml).
+For an example manifest file of an AccuLynx integration, visit our [samples repo on GitHub](https://github.com/amp-labs/samples/blob/main/accuLynx/amp.yaml).
 
 ## Before you get started
 
