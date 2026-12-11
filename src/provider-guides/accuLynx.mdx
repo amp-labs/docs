@@ -131,6 +131,44 @@ export function renderCellValue(value) {
 
 **Subscribe events:** create and update are supported directly on `contacts` and `jobs`. The other 6 subscribe-enabled objects in the table above are subscribed via [`otherEvents`](/subscribe-actions#other-events) under their parent `contacts` or `jobs` object in your `amp.yaml`. AccuLynx emits additional `jobs` change topics too — financial, appointment, category, trade/work-type, and more — which you subscribe to the same way. See AccuLynx's [webhook topics reference](https://apidocs.acculynx.com/reference/gettopics) for the full list.
 
+### Job milestone status
+
+AccuLynx doesn't return the status of a job's current milestone as part of the job by default. The connector exposes it on `jobs` as two virtual fields:
+
+| Field                                  | Description                                     |
+|----------------------------------------|-------------------------------------------------|
+| `ampersand-currentmilestonestatus`     | The full status object of the current milestone |
+| `ampersand-currentmilestonestatusname` | Just the status name (e.g. `Follow Up`)         |
+
+You can use them in a read action just like any other job field:
+
+```yaml
+read:
+  objects:
+    - objectName: jobs
+      requiredFields:
+        - fieldName: ampersand-currentmilestonestatus
+        - fieldName: ampersand-currentmilestonestatusname
+```
+
+Here is sample data for these 2 virtual fields:
+
+```json
+{
+  "ampersand-currentmilestonestatus": {
+    "id": "31081f76-4a5d-4efd-8bc3-22a1a3fbb83f",
+    "_link": "https://api.acculynx.com/api/v2/jobs/<jobId>/milestones/<milestoneId>/statuses/31081f76-4a5d-4efd-8bc3-22a1a3fbb83f",
+    "name": "Follow Up",
+    "isCurrent": true,
+    "duration": { "startDate": "2023-11-10T15:00:00Z" },
+    "workflowStatus": { "id": "40be7484-ece1-4a01-9b4c-2de030d0c841", "name": "Follow Up" }
+  },
+  "ampersand-currentmilestonestatusname": "Follow Up"
+}
+```
+
+Please note that `ampersand-currentmilestonestatus` omits the `endDate` from `duration` even though it is available in the AccuLynx API. This is because for the current workflow status, there is no end date yet. AccuLynx returns the current time as the end date, which is misleading, therefore Ampersand strips it from the response.
+
 ### Subscribe action events
 
 AccuLynx has a number of webhook topics, here's how they map to the events in Ampersand's subscribe actions.
