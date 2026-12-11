@@ -133,29 +133,29 @@ export function renderCellValue(value) {
 
 ### Job milestone status
 
-AccuLynx doesn't return the status of a job's current milestone as part of the job. The connector exposes it on `jobs` as two virtual fields:
+AccuLynx doesn't return the status of a job's current milestone as part of the job by default. The connector exposes it on `jobs` as two virtual fields:
 
 | Field                                  | Description                                     |
 |----------------------------------------|-------------------------------------------------|
-| `AMPERSAND-currentMilestoneStatus`     | The full status object of the current milestone |
-| `AMPERSAND-currentMilestoneStatusName` | Just the status name (e.g. `Follow Up`)         |
+| `ampersand-currentmilestonestatus`     | The full status object of the current milestone |
+| `ampersand-currentmilestonestatusname` | Just the status name (e.g. `Follow Up`)         |
 
-Map them in a read action like any other job field:
+You can use them in a read action just like any other job field:
 
 ```yaml
 read:
   objects:
     - objectName: jobs
       requiredFields:
-        - fieldName: AMPERSAND-currentMilestoneStatus
-        - fieldName: AMPERSAND-currentMilestoneStatusName
+        - fieldName: ampersand-currentmilestonestatus
+        - fieldName: ampersand-currentmilestonestatusname
 ```
 
-A job whose current status is "Follow Up" reads back as:
+Here is sample data for these 2 virtual fields:
 
 ```json
 {
-  "AMPERSAND-currentMilestoneStatus": {
+  "ampersand-currentmilestonestatus": {
     "id": "31081f76-4a5d-4efd-8bc3-22a1a3fbb83f",
     "_link": "https://api.acculynx.com/api/v2/jobs/<jobId>/milestones/<milestoneId>/statuses/31081f76-4a5d-4efd-8bc3-22a1a3fbb83f",
     "name": "Follow Up",
@@ -163,13 +163,11 @@ A job whose current status is "Follow Up" reads back as:
     "duration": { "startDate": "2023-11-10T15:00:00Z" },
     "workflowStatus": { "id": "40be7484-ece1-4a01-9b4c-2de030d0c841", "name": "Follow Up" }
   },
-  "AMPERSAND-currentMilestoneStatusName": "Follow Up"
+  "ampersand-currentmilestonestatusname": "Follow Up"
 }
 ```
 
-`duration` has no `endDate`. The current status hasn't ended yet, so AccuLynx fills `endDate` with the current time on every request. Keeping it would make every job look changed on every read. Use `startDate` to work out how long the job has been in this status.
-
-When a job's status changes, AccuLynx sends `job.milestone.status.current_changed`, which is part of the `jobs` update event (see [subscribe action events](#subscribe-action-events)). Include either field in your read fields to get the new status on the event.
+Please note that `ampersand-currentmilestonestatus` omits the `endDate` from `duration` even though it is available in the AccuLynx API. This is because for the current workflow status, there is no end date yet. AccuLynx returns the current time as the end date, which is misleading, therefore Ampersand strips it from the response.
 
 ### Subscribe action events
 
