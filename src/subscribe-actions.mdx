@@ -16,9 +16,11 @@ To subscribe to an object, you need to specify:
 
 - **objectName:** to indicate which object you'd like to subscribe to. This should match the name of the object in the official documentation for the SaaS API.
 - **destination:** the name of the [destination](/destinations) that you've defined
-- **inheritFieldsAndMapping:** required when using `createEvent`, `updateEvent`, `deleteEvent`, or `associationChangeEvent`. Set this to `true` so the subscribe action inherits the mapped and unmapped fields from the matching read action. `true` is currently the only supported value.
+- **The fields to deliver**, in one of two ways:
+  - `inheritFieldsAndMapping: true` reuses the fields and mappings of the [read action](/read-actions) for the same object.
+  - `requiredFields` lists the fields on the subscribe object itself, so the object doesn't need a read action. See [Subscribe without a read action](#subscribe-without-a-read-action).
 
-A subscribe action reuses the fields and mappings of a [read action](/read-actions). So each object that uses `createEvent`, `updateEvent`, `deleteEvent`, or `associationChangeEvent` also needs an object with the same `objectName` under `read`. That read object doesn't need a `schedule` or `backfill`: without them, it doesn't read anything and only supplies the fields and mappings. Objects that only use [`otherEvents`](#other-events) don't need one.
+With `inheritFieldsAndMapping: true`, the integration needs an object with the same `objectName` under `read`. That read object doesn't need a `schedule` or `backfill`: without them, it doesn't read anything and only supplies the fields and mappings.
 
 <Note>
 In `amp.yaml` the setting is `inheritFieldsAndMapping`. In an installation's config it's spelled `inheritFieldsAndMappings`, with an **s**.
@@ -47,7 +49,7 @@ integrations:
       objects:
         - objectName: account
           destination: accountWebhook
-          inheritFieldsAndMapping: true # for now this must be true
+          inheritFieldsAndMapping: true # use the fields and mappings of the read action below
           createEvent:
             enabled: always
           updateEvent:
@@ -75,6 +77,43 @@ integrations:
             - fieldName: annualrevenue
             - fieldName: website
 ```
+
+### Subscribe without a read action
+
+To get events for an object without defining a read action for it, set `inheritFieldsAndMapping: false` and list the fields to deliver in `requiredFields` on the subscribe object. Leaving out `inheritFieldsAndMapping` is the same as setting it to `false`.
+
+```yaml
+specVersion: 1.0.0
+integrations:
+  - name: salesforceAccountEvents
+    provider: salesforce
+    subscribe:
+      objects:
+        - objectName: account
+          destination: accountWebhook
+          inheritFieldsAndMapping: false
+          requiredFields:
+            - fieldName: id
+            - fieldName: name
+              mapToName: accountName
+            - fieldName: phone
+          createEvent:
+            enabled: always
+          updateEvent:
+            enabled: always
+            requiredWatchFields:
+              - accountName
+              - phone
+          deleteEvent:
+            enabled: always
+```
+
+Rules for an object that doesn't inherit:
+
+- **`requiredFields` lists at least one field when `createEvent` or `updateEvent` is enabled, and every entry has a `fieldName`.** An object with only `deleteEvent` or `otherEvents` can leave `requiredFields` out. Add `mapToName` to deliver a field under your own name. Fields your customer picks (a `mapToName` without a `fieldName`) aren't supported.
+- **Only the fields in `requiredFields` are fetched and delivered.** Fields with a `mapToName` are in `mappedFields`, the others in `fields`.
+- **Update events need `requiredWatchFields` or `watchFieldsAuto: all`.** `watchFieldsAuto: selected` can't be used. In `requiredWatchFields`, list the `mapToName` for a field that has one, and the provider field name for any other field. A watched field that isn't in `requiredFields` still fires the event, but isn't delivered. Use `watchFieldsAuto: all` for providers whose update events don't say which fields changed, such as Slack messages: with `requiredWatchFields`, those updates are never delivered.
+- **`requiredFields` can't be combined with `inheritFieldsAndMapping: true`.**
 
 ### Association changes
 
@@ -142,9 +181,9 @@ For HubSpot, this includes [events like](https://developers.hubspot.com/docs/api
 - `{OBJECT_NAME}.restore` (e.g. `contact.restore`)
 - `{OBJECT_NAME}.merge` (e.g. `contact.merge`)
 
-To listen to these other events, add an `otherEvents` array to the subscribed object in your `amp.yaml`. If an object is subscribing only to `otherEvents` (no `createEvent`, `updateEvent`, or `deleteEvent`), it does not need its own matching entry in the `read` block, and `inheritFieldsAndMapping` is not required for that object. The `read` block itself must still exist on the integration.
+To listen to these other events, add an `otherEvents` array to the subscribed object in your `amp.yaml`. Other events are delivered as the provider sends them, without fetching the record, so an object that only uses `otherEvents` needs neither a matching read object nor `requiredFields`. HubSpot is the exception: for its other events, Ampersand fetches the record and delivers the object's fields.
 
-In the example below, `customers` uses create, update, and delete events, so it has a matching read object and `inheritFieldsAndMapping: true`. `job.appointments` subscribes only to `otherEvents`, so it doesn't need one:
+In the example below, `customers` uses create, update, and delete events and takes its fields from its read object. `job.appointments` subscribes only to `otherEvents`, so it needs neither a read object nor `requiredFields`:
 
 ```yaml
 specVersion: 1.0.0
@@ -175,7 +214,7 @@ integrations:
           deleteEvent:
             enabled: always
 
-        - objectName: job.appointments # Only otherEvents — no matching read entry needed
+        - objectName: job.appointments # Only otherEvents, so no read entry or requiredFields needed
           destination: housecallProWebhook
           otherEvents: # Must match the provider's raw event names exactly
             - job.appointment.scheduled
@@ -185,7 +224,7 @@ integrations:
             - job.appointment.appointment_pros_unassigned
 ```
 
-You can also combine `otherEvents` with standard events on the same object, for example `createEvent` plus Salesforce's `UNDELETE`. Because it uses a standard event, that object needs a matching read object and `inheritFieldsAndMapping: true`.
+You can also combine `otherEvents` with standard events on the same object, for example `createEvent` plus Salesforce's `UNDELETE`.
 
 ## Combine with read actions
 
@@ -231,7 +270,7 @@ If you only want changes from now on, leave out `backfill` (and `schedule`). The
 
 ## What you receive
 
-Each event is delivered to your destination with the fields and mappings from the matching read action, in `fields` and `mappedFields`. Each result also includes:
+Each event is delivered to your destination with the object's fields, in `fields` and `mappedFields`: the fields and mappings of the matching read action, or the object's `requiredFields` when it [doesn't inherit](#subscribe-without-a-read-action). Each result also includes:
 
 - `subscribeEventType`: the event type, normalized: `create`, `update`, `delete`, `associationUpdate` (HubSpot only), or `other` (for [other events](#other-events)).
 - `providerEventType`: the provider's own event type.
@@ -374,7 +413,9 @@ Ampersand creates a new subscription, so you only receive changes made from then
 
 ### For every customer
 
-Remove the object from `subscribe` in your `amp.yaml` and run `amp deploy`. Installations that have their own subscribe config for the object keep it.
+Keep the object in `subscribe` in your `amp.yaml` with its `objectName` and `destination`, remove its events, and run `amp deploy`. Installations that have their own subscribe config for the object keep it.
+
+While the integration has installations, a deploy that removes the object from `amp.yaml` is rejected unless it's destructive. A destructive deploy deletes the removed object from every installation's config and unsubscribes those installations from it. See [deploy](/cli/reference#deploy).
 
 ### When a customer uninstalls or revokes access
 
