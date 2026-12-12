@@ -112,7 +112,7 @@ Rules for an object that doesn't inherit:
 
 - **`requiredFields` lists at least one field when `createEvent` or `updateEvent` is enabled, and every entry has a `fieldName`.** An object with only `deleteEvent` or `otherEvents` can leave `requiredFields` out. Add `mapToName` to deliver a field under your own name. Fields your customer picks (a `mapToName` without a `fieldName`) aren't supported.
 - **Only the fields in `requiredFields` are fetched and delivered.** Fields with a `mapToName` are in `mappedFields`, the others in `fields`.
-- **Update events need `requiredWatchFields`.** `watchFieldsAuto` can't be used. For a field with a `mapToName`, list the `mapToName`. For any other field, list the provider field name. A watched field that isn't in `requiredFields` still fires the event, but isn't delivered.
+- **Update events need `requiredWatchFields` or `watchFieldsAuto: all`.** `watchFieldsAuto: selected` can't be used. In `requiredWatchFields`, list the `mapToName` for a field that has one, and the provider field name for any other field. A watched field that isn't in `requiredFields` still fires the event, but isn't delivered. Use `watchFieldsAuto: all` for providers whose update events don't say which fields changed, such as Slack messages: with `requiredWatchFields`, those updates are never delivered.
 - **`requiredFields` can't be combined with `inheritFieldsAndMapping: true`.**
 
 ### Association changes
