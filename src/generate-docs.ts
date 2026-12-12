@@ -561,6 +561,7 @@ const baseConfig = {
             "provider-guides/freshdesk",
             "provider-guides/front",
             "provider-guides/g2",
+            "provider-guides/gainsight",
             "provider-guides/geckoboard",
             "provider-guides/getResponse",
             "provider-guides/github",
