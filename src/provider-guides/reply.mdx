@@ -16,6 +16,7 @@ This connector supports:
 ### Notes
 
 - Write Actions also support deleting records. Deleting does not work for `email-templates` and `email-template-folders`: Reply answers a template delete with success but keeps the template, and it rejects a folder delete that has no `folder_type`.
+- Subscribe Actions deliver Reply's events as `updateEvent`. Reply payloads do not include changed fields, so set `watchFieldsAuto: all` in the manifest. Reply sends no create or delete events.
 - Custom fields defined in Reply are automatically discovered and surfaced on `contacts` and `contact-accounts` records, named by their title.
 
 ### Supported objects
@@ -87,17 +88,6 @@ export function renderCellValue(value) {
     </tbody>
   </table>
 </div>
-
-### Subscribe events
-
-Reply reports activity, such as a contact opting out or replying, and does not send events when a record is created, updated or deleted. Each activity is an event for one record, so Ampersand delivers it as an [`updateEvent`](/subscribe-actions) for that record. Enabling `updateEvent` on an object subscribes to every Reply event of that object, and each delivery carries the full record. The objects are `contacts` (18 events), `email-accounts` (2), `linkedin-accounts` (1) and `sequences` (1). See Reply's [list of supported event types](https://docs.reply.io/api-reference/webhooks/list-supported-event-types).
-
-Please note that:
-
-- **Watched fields are not supported.** Reply webhook payloads describe the activity and do not include changed-field data, so field-level update filtering (`requiredWatchFields`) is not available. Use `watchFieldsAuto: all` for update events, otherwise events are dropped.
-- **Create and delete events are not available.** Reply sends no event when a record is created or deleted. Use a scheduled [Read Action](/read-actions) to pick up new records.
-- **No manual webhook setup is needed in Reply.** Ampersand creates the webhook subscriptions through Reply's API when the customer installs your integration.
-- **The API key needs the Webhooks permission.** See [Creating Reply credentials](#creating-reply-credentials). The Reply account's plan must also include the Webhooks API. Otherwise Reply rejects the subscription with a `403` error.
 
 ### Example integration
 
