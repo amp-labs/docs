@@ -522,7 +522,7 @@
     "/projects/{projectIdOrName}/integrations/{integrationId}/installations/{installationId}:pause": {
       "post": {
         "summary": "Pause reads for an installation",
-        "description": "Pauses all scheduled reads for an installation. If reads are already paused, this will be a no-op. Accepts specific objects to pause reads for in the request body.",
+        "description": "Pauses scheduled reads for the selected objects and requests cancellation of their running scheduled and triggered reads. Select objects in the request body, for example `{\"objects\": [\"jobs\"]}`. If `objects` is omitted or empty, this applies to all read objects on the installation that may be running on a schedule or as triggered reads. Cancellation is best effort.",
         "operationId": "pauseReads",
         "tags": [
           "Read"
