@@ -6,7 +6,7 @@ title: "HubSpot"
 
 ### Supported Actions
 
-The Hubspot connector supports:
+The HubSpot connector supports:
 
 - [Read Actions](/read-actions), including full historic backfill, incremental reads, and filters.
 - [Subscribe Actions](/subscribe-actions). Setup is in [Set up Subscribe Actions](#set-up-subscribe-actions). Custom field changes are in [Custom fields](#custom-fields).
@@ -102,17 +102,21 @@ To read users from your customer's HubSpot workspace, enable the `crm.objects.us
 
 ### Example Integration
 
-For an example manifest file, visit our [samples repo on Github](https://github.com/amp-labs/samples/blob/main/hubspot/amp.yaml).
+For an example manifest file, visit our [samples repo on GitHub](https://github.com/amp-labs/samples/blob/main/hubspot/amp.yaml).
 
 ## Before You Get Started
 
-If you don't already have one, sign up for a [free HubSpot developer account](https://app.hubspot.com/signup-hubspot/crm?intent=developer).
+If you don't already have one, sign up for a [free HubSpot account](https://app.hubspot.com/signup-hubspot/crm?intent=developer).
+
+<Note>
+  HubSpot no longer has separate developer accounts. As of March 9, 2026, all developer accounts are standard HubSpot accounts, and existing apps, test accounts and keys still work. For details, see [HubSpot account types](https://developers.hubspot.com/docs/getting-started/account-types#legacy-developer-accounts).
+</Note>
 
 ## Create a HubSpot App
 
 Pick one way to create the app:
 
-- [New project app](#method-1-new-project-apps), using the HubSpot CLI. Limited to 25 installs until the app is listed on the HubSpot Marketplace.
+- [New project app](#method-1-new-project-apps), using the HubSpot CLI. Limited to 25 installs until the app is listed on the HubSpot Marketplace. You can start from [Ampersand's sample app](#create-the-project).
 - [Legacy app, account created after September 2025](#developer-accounts-created-after-september-2025)
 - [Legacy app, account created before September 2025](#developer-accounts-created-before-september-2025)
 
@@ -128,25 +132,52 @@ Skip to [Create the project](#create-the-project) if the HubSpot CLI is already 
 
 1. Open a terminal.
 2. Install the HubSpot CLI: `npm install -g @hubspot/cli`
-3. Run `hs account auth` and select open HubSpot to get your key. If you already have a personal access key, select **Enter existing personal access key**.
 
-   ![Alt text](/images/provider-guides/hubspot-cli-account-auth.png)
+<Note>
+  The following steps are for HubSpot CLI version 8.21.0. Run `hs --version` to check your version. Other versions may show different prompts.
+</Note>
 
+3. Run `hs account auth`. HubSpot opens in your web browser.
 4. Select your account, if prompted.
 
 <Note>
-  If you have multiple accounts, select the developer account.
+  If you have multiple accounts, select the account where you want to build the app.
 </Note>
 
-5. Create a personal access key and copy it.
+5. Send a personal access key to the CLI:
+   - **If you already have a key**, HubSpot shows **Finish authorizing your CLI**. Select **Use existing key**. To change the key's permissions first, select **Edit permissions**.
 
-   ![Alt text](/images/provider-guides/hubspot-cli-create-key.gif)
+     <img width="400" src="/images/provider-guides/hubspot-cli-use-existing-key.png" alt="Finish authorizing your CLI dialog in HubSpot" />
 
-6. Paste the key in the terminal and press Enter.
+   - **If you don't have a key**, HubSpot opens the **Personal Access Key** page. Select the permissions you want the key to have, then select **Generate and send to CLI**.
 
-   ![Alt text](/images/provider-guides/hubspot-cli-paste-key.png)
+     <img width="400" src="/images/provider-guides/hubspot-cli-generate-key.png" alt="Personal Access Key page in HubSpot" />
+
+   HubSpot shows **CLI connected**. Select **Close** and return to your terminal. The terminal shows `Personal access key received`.
+
+6. Enter a unique name for the account and press Enter. The CLI uses this name to refer to the account.
+
+   ![Alt text](/images/provider-guides/hubspot-cli-name-account.png)
+
+7. If the CLI asks whether to set this account as your default account, enter `y` and press Enter. If it doesn't ask, it has already set this account as the default.
+
+   ![Alt text](/images/provider-guides/hubspot-cli-account-connected.png)
 
 #### Create the project
+
+Start from Ampersand's sample app, or build your own app.
+
+<Tabs>
+<Tab title="Start from the sample app">
+
+The [sample HubSpot app](https://github.com/amp-labs/sample-hubspot-app) is a complete example: a HubSpot app already set up with Ampersand's redirect URL, scopes and webhooks for subscribe actions, plus its own `amp.yaml` integration. Its README covers every remaining setup step, including adding the app to Ampersand and setting up subscribe actions. When you finish, you may continue to [Customer guide](#customer-guide).
+
+<Note>
+  **Using the [quickstart](/starter-project)?** Once you've added the app to Ampersand, go back to the quickstart's [Run it](/starter-project#run-it) section to connect a HubSpot account. If you've already deployed an Ampersand integration for HubSpot, you don't need to deploy another one.
+</Note>
+
+</Tab>
+<Tab title="Build your own app">
 
 1. Run:
 
@@ -181,6 +212,9 @@ hs project upload
 When prompted to create the project, select yes.
 
 ![Alt text](/images/provider-guides/hubspot-cli-deploy-project.png)
+
+</Tab>
+</Tabs>
 
 #### Accept HubSpot's Acceptable Use Policy
 
@@ -434,11 +468,11 @@ To receive webhooks when a custom HubSpot field changes, each customer creates a
 
 To start integrating with HubSpot:
 
-- Create a manifest file like the [example](https://github.com/amp-labs/samples/blob/main/hubspot/amp.yaml)
-- Deploy it using the [amp CLI](/cli/overview)
-- If using Read or Subscribe Actions, create a [destination](/destinations)
-- Embed the [InstallIntegration](/embeddable-ui-components#install-integration) UI component
-- Start using the connector!
+1. Create a manifest file like the [example](https://github.com/amp-labs/samples/blob/main/hubspot/amp.yaml).
+2. Deploy it using the [amp CLI](/cli/overview).
+3. If you use Read or Subscribe Actions, create a [destination](/destinations). The name must match the `destination` in your manifest.
+4. Create an [API key](https://dashboard.withampersand.com/projects/_/api-keys) and choose **UI Library** when asked where you'll use it.
+5. Embed the [InstallIntegration](/embeddable-ui-components#install-integration) component in your React app, with `integration` set to the integration name in your manifest. If you don't have a React app, you may use the [starter project](/starter-project).
 
 ## Customer guide
 

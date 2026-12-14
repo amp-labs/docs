@@ -1,0 +1,50 @@
+---
+title: "Gainsight"
+---
+
+## What's supported
+
+### Supported actions
+
+This connector supports:
+
+- [Proxy Actions](/proxy-actions), using the base URL `https://{{.workspace}}.gainsightcloud.com`.
+
+### Example integration
+
+To define an integration for Gainsight, create a manifest file that looks like this:
+
+```YAML
+# amp.yaml
+specVersion: 1.0.0
+integrations:
+  - name: gainsightIntegration
+    displayName: My Gainsight Integration
+    provider: gainsight
+    proxy:
+      enabled: true
+```
+
+## Before you get started
+
+To connect Gainsight with Ampersand, you will need a [Gainsight account](https://www.gainsight.com/).
+
+### Creating Gainsight credentials
+
+1. Generate an access key, as described in [Generate REST API Key](https://support.gainsight.com/docs/generate-rest-api-key-1). Only an active Super Admin can do this.
+   1. In Gainsight, go to **Administration > Connectors 2.0** and click **Create Connection**.
+   2. From the **Connector** list, select **Gainsight API** and enter a name for the connection.
+   3. For **Authentication Type**, select **Access_Key**, then click **Generate Access Key**.
+2. Copy the access key. This is the API key you will enter when connecting to Ampersand.
+3. Note your workspace. This is everything before `.gainsightcloud.com` in your Gainsight URL, including the region (if your URL is `https://mycompany.us2.gainsightcloud.com`, your workspace is `mycompany.us2`).
+
+## Using the connector
+
+This connector uses API Key auth, which means that you do not need to set up a Provider App before getting started. (Provider apps are only required for providers that use OAuth2 Authorization Code grant type.)
+
+To start integrating with Gainsight:
+
+- Create a manifest file like the [example above](#example-integration).
+- Deploy it using the [amp CLI](/cli/overview).
+- Embed the [InstallIntegration](/embeddable-ui-components#install-integration) UI component. The UI component will prompt the customer for their API key and workspace.
+- Start making [Proxy Calls](/proxy-actions), and Ampersand will automatically attach the correct header required by API Key auth. Please note that this connector's base URL is `https://{{.workspace}}.gainsightcloud.com`.
