@@ -212,7 +212,7 @@ curl --location 'https://write.ampersand.ai/v1/projects/<YOUR_PROJECT_ID_OR_NAME
 
 ### Write as a specific user
 
-A group can have more than one installation of the same integration, one per user, for example with [Google Workspace delegation](/provider-guides/google-workspace-delegation). To choose which user's installation to write with, add `consumerRef` to the request body, using the `consumerRef` from when that user installed:
+If a group has more than one installation of the same integration, include `consumerRef` in the request body to select the intended installation. Use the `consumerRef` from when that installation was created:
 
 ```bash
 curl --location 'https://write.ampersand.ai/v1/projects/<PROJECT_ID>/integrations/<INTEGRATION_ID>/objects/<OBJECT_NAME>' \
