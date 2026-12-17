@@ -9,10 +9,12 @@ This guide walks you through connecting your NetSuite account to an integration 
 
 You will need **Administrator access** to your NetSuite account.
 
+<Note>Steps 1 and 2 apply only if the provider of the integration gave you a bundle to install. If not, start at step 3.</Note>
+
 ### 1. Install the bundle
 
 1. Navigate to **Customization** > **SuiteBundler** > **Search & Install Bundles**.
-2. Search for the bundle name or ID.
+2. Search for the bundle name or ID supplied by the provider of the integration.
 3. Select the bundle from the results and click **Install**.
 4. Wait for the installation to complete. This may take a few minutes.
 
@@ -171,10 +173,10 @@ Here is where to find each value:
 
 | Input | Where to find it |
 |---|---|
-| **Client ID** | The Consumer Key from step 2. |
-| **Certificate ID** | From step 4. |
-| **Private Key** | Base64-encoded contents of `private-key.pem` (from step 3) |
-| **Account ID** | Your NetSuite URL (e.g. `https://1234567.app.netsuite.com` → Account ID is `1234567`), or **Setup** > **Company** > **Company Information**. |
-| **RESTlet Deployment URL** | This is printed out in the Deployments tab of the script (see previous step), and looks like `/app/site/hosting/restlet.nl?script=3045&deploy=1`. |
+| **Client ID** | The Consumer Key from step 4. |
+| **Certificate ID** | From step 7. |
+| **Private Key** | Base64-encoded contents of `private-key.pem` (from step 5) |
+| **NetSuite URL Prefix** | The first part of your NetSuite URL. For `https://1234567.app.netsuite.com`, it's `1234567`. |
+| **RESTlet Deployment URL** | Only requested if the integration uses the RESTlet. It's shown in the Deployments tab of the script (see step 2), and looks like `/app/site/hosting/restlet.nl?script=3045&deploy=1`. |
 
-<Note>**Sandbox accounts**: If you are connecting a sandbox account, your Account ID may contain an underscore and suffix (e.g. `1234567_SB1`). Provide it exactly as shown in your NetSuite URL or Company Information page.</Note>
+<Note>**Sandbox accounts**: Use the prefix from your sandbox's URL. For `https://1234567-sb1.app.netsuite.com`, it's `1234567-sb1`. Don't use the account ID shown on the Company Information page (such as `1234567_SB1`), because it has an underscore and the connection won't work.</Note>
