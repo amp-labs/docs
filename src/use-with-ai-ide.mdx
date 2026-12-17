@@ -1,12 +1,49 @@
 ---
 title: "Use with your coding agent"
-description: "Add Ampersand's builder and docs MCP servers to Claude Code or another coding agent, so it can build integrations and look up the docs for you."
+description: "Add the Ampersand skill and MCP servers to Claude Code or another coding agent, so it can build integrations and look up the docs for you."
 ---
 
-Ampersand offers two MCP servers that you can add to Claude Code or your favorite coding agent:
+You can add these to Claude Code or your favorite coding agent:
 
+- The [Ampersand skill](#add-the-ampersand-skill) teaches your agent how to build integrations with Ampersand and the `amp` CLI. It's the quickest way to start.
 - The [builder MCP server](#set-up-the-mcp-servers) helps you build and manage integrations with Ampersand. Your agent can use it to create new integrations, manage installations, connections and destinations, troubleshoot failed operations, and scaffold webhook handlers. It requires an Ampersand account.
 - The [docs MCP server](#set-up-the-mcp-servers) gives your agent access to the Ampersand documentation. It does not require an Ampersand account.
+
+## Add the Ampersand skill
+
+Run this in your project:
+
+```shell
+npx skills add amp-labs/skills --skill '*'
+```
+
+This works with Claude Code, Codex, Cursor and other agents that support [Agent Skills](https://agentskills.io). Add `-g` to install it for all your projects. You can also install it as a plugin:
+
+<Tabs>
+  <Tab title="Claude Code">
+    ```shell
+    /plugin install ampersand --marketplace amp-labs/skills
+    ```
+  </Tab>
+  <Tab title="Codex">
+    ```shell
+    codex plugin marketplace add amp-labs/skills
+    ```
+
+    Then install `ampersand` from `/plugins`.
+  </Tab>
+  <Tab title="Cursor">
+    Open **Customize**, choose **From GitHub Repository**, and enter `amp-labs/skills`.
+  </Tab>
+</Tabs>
+
+Then ask your agent, for example:
+
+```
+Connect HubSpot to this app with Ampersand.
+```
+
+For the named use cases, such as adding an integration or fixing one, see the [skills repo](https://github.com/amp-labs/skills).
 
 ## Set up the MCP servers
 
