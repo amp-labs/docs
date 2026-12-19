@@ -128,6 +128,10 @@ amp deploy <folder_with_amp.yaml> --project <id-or-name> [--key <api-key>] [--de
 - Requires a folder containing an `amp.yaml` file.
 - Use this command to deploy new integrations or update existing ones.
 - Use this command when you've made changes to your integration
+- While an integration has installations, a deploy is rejected when it:
+  - removes a read or subscribe object, or removes an object's destination. Changing a destination is allowed.
+  - changes a subscribe object's `inheritFieldsAndMapping` from `false` to `true`.
+- A destructive deploy may remove objects. Removed read objects are disabled in installation configs and their schedules paused. Removed subscribe objects are deleted from installation configs, and those installations are unsubscribed from them. When a deploy removes objects or destinations from an integration that has installations, `amp deploy` lists them and asks whether to remove them from all installations. Confirming deploys destructively; otherwise the deploy is cancelled.
 
 **Example:**
 

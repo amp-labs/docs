@@ -241,7 +241,7 @@ An object can't have both `fieldFilters` and `rawFilter`. The same rule applies 
 |-------|------|----------|-------------|
 | `objectName` | String | Yes | The provider object to subscribe to. |
 | `destination` | String | Yes | The [destination](/destinations) to deliver events to. |
-| `inheritFieldsAndMappings` | Boolean | Yes | Set to `true` to use the fields and mappings from this object's read settings. |
+| `inheritFieldsAndMappings` | Boolean | No | `true` uses the fields and mappings of the read object with the same name, which must then be in `read.objects`. `false` uses the object's `requiredFields` from `amp.yaml`. Defaults to the value in `amp.yaml`, or `true` when `amp.yaml` doesn't subscribe to the object. See [Subscribe without a read action](/subscribe-actions#subscribe-without-a-read-action). |
 | `createEvent.enabled` | String | No | `always` or `never`. |
 | `updateEvent.enabled` | String | No | `always` or `never`. |
 | `updateEvent.watchFieldsAuto` | String | No | Set to `all` to send an event when any field changes. Use this or `requiredWatchFields`, not both. |
@@ -286,7 +286,8 @@ How each `amp.yaml` field shows up in the config:
 | — | `fieldFilters`, `rawFilter` | Config only. |
 | `write.objects[].inheritMapping` | Nothing needed | Applied from `amp.yaml`. |
 | — | `deletionSettings`, `selectedFieldSettings` | Config only. |
-| `subscribe.objects[].inheritFieldsAndMapping` | `inheritFieldsAndMappings` | Note the plural `s`. |
+| `subscribe.objects[].inheritFieldsAndMapping` | `inheritFieldsAndMappings` | Note the plural `s`. Optional in the config. Defaults to the `amp.yaml` value. |
+| `subscribe.objects[].requiredFields` | Nothing needed | Applied from `amp.yaml` when the object doesn't inherit. |
 
 ## Creating and updating a config
 
