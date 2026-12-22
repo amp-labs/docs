@@ -124,14 +124,14 @@ Deploys the integrations defined in the `amp.yaml` file to Ampersand. If an inte
 amp deploy <folder_with_amp.yaml> --project <id-or-name> [--key <api-key>] [--debug]
 ```
 
-**Notes:** 
-- Requires a folder containing an `amp.yaml` file.
-- Use this command to deploy new integrations or update existing ones.
-- Use this command when you've made changes to your integration
-- While an integration has installations, a deploy is rejected when it:
-  - removes a read or subscribe object, or removes an object's destination. Changing a destination is allowed.
-  - changes a subscribe object's `inheritFieldsAndMapping` from `false` to `true`.
-- A destructive deploy may remove objects. Removed read objects are disabled in installation configs and their schedules paused. Removed subscribe objects are deleted from installation configs, and those installations are unsubscribed from them. When a deploy removes objects or destinations from an integration that has installations, `amp deploy` lists them and asks whether to remove them from all installations. Confirming deploys destructively; otherwise the deploy is cancelled.
+**Notes:**
+
+- The folder must contain an `amp.yaml` file.
+- Use this command to create integrations or deploy changes to existing ones.
+
+If an integration has installations, a standard deploy rejects changes that remove a read or subscribe object, remove an object's destination, or change a subscribe object's `inheritFieldsAndMapping` from `false` to `true`. Changing a destination is allowed.
+
+When you remove objects or destinations, `amp deploy` lists the removals and asks you to confirm a destructive deploy. Confirm to apply the removals to all installations, or decline to cancel the deploy. Removed read objects are disabled in installation configs, and their schedules are paused. Removed subscribe objects are deleted from installation configs, and the installations are unsubscribed from them.
 
 **Example:**
 

@@ -4,7 +4,7 @@ title: "Subscribe actions"
 
 **Get notified in near real time when a record is created, updated, or deleted in your customer's SaaS**, so your product can act right away. Instead of waiting for the next scheduled read, Ampersand delivers each change to your destination as it happens.
 
-Subscribe actions work alongside [read actions](/read-actions): a read can backfill your customer's existing records, and a subscription keeps you up to date from then on.
+Use subscribe actions on their own, or combine them with [read actions](/read-actions) to backfill your customer's existing records and receive future changes.
 
 <Note>
   Subscribe actions are supported for a subset of providers. See the [provider guides](/provider-guides/overview) to check whether your provider supports them. Some providers need setup in your provider app before events arrive: [HubSpot](/provider-guides/hubspot#set-up-subscribe-actions), [Gong](/provider-guides/gong#set-up-subscribe-actions), [Housecall Pro](/provider-guides/housecallPro#set-up-subscribe-actions), [Gmail](/provider-guides/google#set-up-gmail-push-notifications-for-subscribe-actions), and [Zoho Mail](/provider-guides/zoho#set-up-subscribe-actions-for-zoho-mail).
@@ -12,15 +12,16 @@ Subscribe actions work alongside [read actions](/read-actions): a read can backf
 
 ## Defining subscriptions
 
-To subscribe to an object, you need to specify:
+To subscribe to an object, specify its `objectName`, the name used in the provider's API, and a `destination` you've [configured](/destinations).
 
-- **objectName:** to indicate which object you'd like to subscribe to. This should match the name of the object in the official documentation for the SaaS API.
-- **destination:** the name of the [destination](/destinations) that you've defined
-- **The fields to deliver**, in one of two ways:
-  - `inheritFieldsAndMapping: true` reuses the fields and mappings of the [read action](/read-actions) for the same object.
-  - `requiredFields` lists the fields on the subscribe object itself, so the object doesn't need a read action. See [Subscribe without a read action](#subscribe-without-a-read-action).
+For create and update events, choose how to define the fields to deliver:
 
-With `inheritFieldsAndMapping: true`, the integration needs an object with the same `objectName` under `read`. That read object doesn't need a `schedule` or `backfill`: without them, it doesn't read anything and only supplies the fields and mappings.
+- Set `inheritFieldsAndMapping: true` to reuse the fields and mappings of the [read action](/read-actions) for the same object.
+- Set `inheritFieldsAndMapping: false` and define `requiredFields` on the subscribe object to [subscribe without a read action](#subscribe-without-a-read-action).
+
+Objects that only use `deleteEvent` or [`otherEvents`](#other-events) don't require a read action or `requiredFields`.
+
+When `inheritFieldsAndMapping` is `true`, define an object with the same `objectName` under `read`. Omit `schedule` and `backfill` if you only need that read object to supply fields and mappings.
 
 <Note>
 In `amp.yaml` the setting is `inheritFieldsAndMapping`. In an installation's config it's spelled `inheritFieldsAndMappings`, with an **s**.
@@ -80,7 +81,7 @@ integrations:
 
 ### Subscribe without a read action
 
-To get events for an object without defining a read action for it, set `inheritFieldsAndMapping: false` and list the fields to deliver in `requiredFields` on the subscribe object. Leaving out `inheritFieldsAndMapping` is the same as setting it to `false`.
+Set `inheritFieldsAndMapping: false` and define `requiredFields` on the subscribe object to receive create and update events without a read action. The default for `inheritFieldsAndMapping` is `false`.
 
 ```yaml
 specVersion: 1.0.0
@@ -108,12 +109,17 @@ integrations:
             enabled: always
 ```
 
-Rules for an object that doesn't inherit:
+With `inheritFieldsAndMapping: false`:
 
-- **`requiredFields` lists at least one field when `createEvent` or `updateEvent` is enabled, and every entry has a `fieldName`.** An object with only `deleteEvent` or `otherEvents` can leave `requiredFields` out. Add `mapToName` to deliver a field under your own name. Fields your customer picks (a `mapToName` without a `fieldName`) aren't supported.
-- **Only the fields in `requiredFields` are fetched and delivered.** Fields with a `mapToName` are in `mappedFields`, the others in `fields`.
-- **Update events need `requiredWatchFields` or `watchFieldsAuto: all`.** `watchFieldsAuto: selected` can't be used. In `requiredWatchFields`, list the `mapToName` for a field that has one, and the provider field name for any other field. A watched field that isn't in `requiredFields` still fires the event, but isn't delivered. Use `watchFieldsAuto: all` for providers whose update events don't say which fields changed, such as Slack messages: with `requiredWatchFields`, those updates are never delivered.
-- **`requiredFields` can't be combined with `inheritFieldsAndMapping: true`.**
+- **Define at least one field in `requiredFields`** when `createEvent` or `updateEvent` is enabled. Every entry must include a `fieldName`. Objects that only use `deleteEvent` or `otherEvents` can omit `requiredFields`.
+- **Add `mapToName` to rename a field.** Renamed fields appear in `mappedFields`; other selected fields appear in `fields`. Customer-selected fields (entries with a `mapToName` but no `fieldName`) aren't supported.
+- **Choose one update-event setting:** `requiredWatchFields` or `watchFieldsAuto: all`. You can't use `watchFieldsAuto: selected`.
+
+In `requiredWatchFields`, use a field's `mapToName` if it has one; otherwise, use its provider field name. A change to a watched field can trigger an event even if the field isn't in `requiredFields`, but only fields in `requiredFields` are fetched and delivered.
+
+For providers whose update events don't identify changed fields, such as Slack messages, use `watchFieldsAuto: all`. Setting `requiredWatchFields` prevents those updates from being delivered.
+
+Don't combine `requiredFields` with `inheritFieldsAndMapping: true`.
 
 ### Association changes
 
@@ -181,7 +187,9 @@ For HubSpot, this includes [events like](https://developers.hubspot.com/docs/api
 - `{OBJECT_NAME}.restore` (e.g. `contact.restore`)
 - `{OBJECT_NAME}.merge` (e.g. `contact.merge`)
 
-To listen to these other events, add an `otherEvents` array to the subscribed object in your `amp.yaml`. Other events are delivered as the provider sends them, without fetching the record, so an object that only uses `otherEvents` needs neither a matching read object nor `requiredFields`. HubSpot is the exception: for its other events, Ampersand fetches the record and delivers the object's fields.
+Add an `otherEvents` array to the subscribe object in `amp.yaml`. An object that only uses `otherEvents` doesn't require a read object or `requiredFields`.
+
+Ampersand delivers these events as the provider sends them, without fetching the record. For HubSpot, Ampersand also fetches the record and delivers the object's configured fields.
 
 In the example below, `customers` uses create, update, and delete events and takes its fields from its read object. `job.appointments` subscribes only to `otherEvents`, so it needs neither a read object nor `requiredFields`:
 
@@ -270,7 +278,9 @@ If you only want changes from now on, leave out `backfill` (and `schedule`). The
 
 ## What you receive
 
-Each event is delivered to your destination with the object's fields, in `fields` and `mappedFields`: the fields and mappings of the matching read action, or the object's `requiredFields` when it [doesn't inherit](#subscribe-without-a-read-action). Each result also includes:
+Ampersand delivers events to your configured destination. Record fields come from the matching read action when `inheritFieldsAndMapping` is `true`, or from the subscribe object's [`requiredFields`](#subscribe-without-a-read-action) when it's `false`. Renamed fields appear in `mappedFields`; other selected fields appear in `fields`. See [Other events](#other-events) for events delivered without fetching the record.
+
+Each result also includes:
 
 - `subscribeEventType`: the event type, normalized: `create`, `update`, `delete`, `associationUpdate` (HubSpot only), or `other` (for [other events](#other-events)).
 - `providerEventType`: the provider's own event type.
@@ -413,9 +423,9 @@ Ampersand creates a new subscription, so you only receive changes made from then
 
 ### For every customer
 
-Keep the object in `subscribe` in your `amp.yaml` with its `objectName` and `destination`, remove its events, and run `amp deploy`. Installations that have their own subscribe config for the object keep it.
+To remove the subscription from every installation, remove the object from `subscribe.objects` in `amp.yaml` and run `amp deploy`. Confirm the CLI's prompt to deploy destructively. This deletes the object from every installation's subscribe config and unsubscribes those installations from it. See [deploy](/cli/reference#deploy).
 
-While the integration has installations, a deploy that removes the object from `amp.yaml` is rejected unless it's destructive. A destructive deploy deletes the removed object from every installation's config and unsubscribes those installations from it. See [deploy](/cli/reference#deploy).
+To stop events by default while keeping installation-specific settings, keep the object in `subscribe.objects` with its `objectName` and `destination`, remove its event settings, and run `amp deploy`. Installations with their own subscribe config for the object retain those settings and may continue receiving events.
 
 ### When a customer uninstalls or revokes access
 
@@ -431,7 +441,7 @@ Check that:
 - **Your provider app is set up.** Some providers send events to Ampersand only after setup in your provider app, like [HubSpot](/provider-guides/hubspot#set-up-subscribe-actions). The note at the top of this page lists the others.
 - **You're changing records in the connected account.** Events only come from the account your customer connected, so when testing, make your changes in that same account.
 - **Salesforce hasn't hit its Change Data Capture limit.** Salesforce subscriptions use Change Data Capture, and Salesforce limits how many objects an org can select for it. That limit is shared with the customer's other tools. If it's reached, ask the customer to free up objects, or use a scheduled [read action](/read-actions) instead.
-- **The object doesn't have too many fields selected.** Subscriptions fetch the read action's fields for each changed record, so the same [too-many-fields limit](/read-actions#allow-users-to-pick-from-all-fields) applies: a Salesforce object with hundreds of selected fields can fail with a `414` or `431` error.
+- **The object doesn't have too many fields selected.** Subscriptions fetch the object's configured fields for each changed record, so the same [too-many-fields limit](/read-actions#allow-users-to-pick-from-all-fields) applies: a Salesforce object with hundreds of selected fields can fail with a `414` or `431` error.
 - **The subscription was created.** Look for its operation in the [Ampersand dashboard](https://dashboard.withampersand.com), or set up [subscribe notifications](/notifications/overview) to hear when a subscription fails.
 
 ## Subscription lifecycle observability

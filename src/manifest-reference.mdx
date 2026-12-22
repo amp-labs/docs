@@ -120,7 +120,7 @@ subscribe:
 Subscribe considerations
 
 - Check the specific [provider guide](/provider-guides/overview) to see which providers support subscribe actions. If subscribe actions aren't supported for a particular provider, you can still use read actions to get updated data every 10 minutes.
-- Each subscribed object takes its fields either from the read object with the same `objectName` (`inheritFieldsAndMapping: true`, which needs a `read` block) or from its own `requiredFields`. See [Subscribe without a read action](/subscribe-actions#subscribe-without-a-read-action).
+- For create and update events, set `inheritFieldsAndMapping: true` to reuse the fields and mappings of a read object with the same `objectName`, or define `requiredFields` on the subscribe object. Objects that only use `deleteEvent` or `otherEvents` don't require a read object or `requiredFields`. See [Subscribe without a read action](/subscribe-actions#subscribe-without-a-read-action).
 - Only one of `requiredWatchFields` or `watchFieldsAuto` should be provided for update events.
 - See [Subscribe Actions documentation](/subscribe-actions) for detailed implementation guidance.
 </Note>
@@ -238,8 +238,8 @@ Each object in the `objects` array defines a specific object type to subscribe t
 |-------|------|----------|-------------|
 | `objectName` | String | Yes | The [name of the object](#object-name) to subscribe to. Must match an object type supported by the provider. Case-sensitive. |
 | `destination` | String | Yes | The [webhook destination](#destination) for the event data. This determines where the event data will be sent. Must match a webhook configured in your Ampersand account. See [Destinations](/destinations) for setup. |
-| `inheritFieldsAndMapping` | Boolean | No | `true` delivers the fields and mappings of the read object with the same `objectName`. `false` delivers the fields in `requiredFields`. Default: `false`. |
-| `requiredFields` | Array | Conditional | The [fields](#field) to fetch and deliver for each event. Required when `inheritFieldsAndMapping` is `false` and `createEvent` or `updateEvent` is enabled. Not allowed when `inheritFieldsAndMapping` is `true`. Every entry needs a `fieldName`; add `mapToName` to rename the field. |
+| `inheritFieldsAndMapping` | Boolean | No | Set to `true` to use the fields and mappings of a read object with the same `objectName`. Set to `false` to use this subscribe object's `requiredFields`. Default: `false`. |
+| `requiredFields` | Array | Conditional | The [fields](#field) to fetch and deliver. Must contain at least one field when `inheritFieldsAndMapping` is `false` and `createEvent` or `updateEvent` is enabled. Each entry must include `fieldName`; add `mapToName` to rename it. Can't be used with `inheritFieldsAndMapping: true`. |
 | `createEvent` | Object | No | Configuration for create events. See [Event Configuration](#subscribe-action-events) below. |
 | `updateEvent` | Object | No | Configuration for update events. See [Event Configuration](#subscribe-action-events) below. |
 | `deleteEvent` | Object | No | Configuration for delete events. See [Event Configuration](#subscribe-action-events) below. |
@@ -469,7 +469,7 @@ updateEvent:
 | `watchFieldsAuto` | String | No* | `all` watches all fields for changes. `selected` watches only user-selected fields when `inheritFieldsAndMapping` is true. |
 | `requiredWatchFields` | Array | No* | An array of field names to watch for changes. These can include mapped fields. |
 
-<Note>Only one of `watchFieldsAuto` or `requiredWatchFields` should be specified. An object with `inheritFieldsAndMapping: false` must use `requiredWatchFields` or `watchFieldsAuto: all`.</Note>
+<Note>Choose either `watchFieldsAuto` or `requiredWatchFields`. When update events are enabled and `inheritFieldsAndMapping` is `false`, you must use `requiredWatchFields` or `watchFieldsAuto: all`.</Note>
 
 **Delete event**
 
