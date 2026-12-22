@@ -13,11 +13,11 @@ This connector supports:
 - [Read Actions](/read-actions), including full historic backfill and incremental read.
 - [Write Actions](/write-actions).
 - [Search Actions](/search-actions), with the `restlet` module only.
-- [Proxy Actions](/proxy-actions), using the base URL `https://{account_id}.suitetalk.api.netsuite.com`, where `{account_id}` is your NetSuite account ID.
+- [Proxy Actions](/proxy-actions), using the base URL `https://{url_prefix}.suitetalk.api.netsuite.com`, where `{url_prefix}` is the first part of the NetSuite URL (for example, `1234567`, or `1234567-sb1` for a sandbox).
 
 ### Notes
 
-NetSuite offers two ways to authenticate. This guide covers OAuth 2.0 Authorization Code, where you create an integration record in your own NetSuite account and add it to Ampersand as a provider app. We recommend [NetSuite (M2M)](/provider-guides/netsuite-m2m) for most integrations, because NetSuite's OAuth 2.0 refresh tokens expire after 30 days, while M2M supports longer-running integrations. With M2M, you don't need a provider app.
+NetSuite offers two ways to authenticate. This guide covers OAuth 2.0 Authorization Code, where you create an integration record in your own NetSuite account and add it to Ampersand as a provider app. We recommend [NetSuite (M2M)](/provider-guides/netsuite-m2m) for most integrations, because with OAuth 2.0 Authorization Code, your customers need to reconnect whenever their NetSuite refresh token expires. With M2M, you don't need a provider app.
 
 ### Supported Modules & Objects
 
