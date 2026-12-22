@@ -31,7 +31,7 @@ The NetSuite (M2M) connector supports the following modules:
 
 3) RESTlet (referred to as `restlet` in `amp.yaml`)
    - This module allows you to install an Ampersand RESTlet into your customer’s NetSuite instance, giving you deep read & write access.
-   - This module is currently in private preview. Please get in touch with us at support@withampersand.com to learn more.
+   - To get the RESTlet bundle, contact us at support@withampersand.com.
 
 By default, the connector will use the `restapi` module. To deploy the connector with a different module, specify the `module` field in the YAML manifest file.
 
@@ -67,6 +67,8 @@ Your customer's NetSuite administrator creates the integration record and M2M ce
 
 ## Using the connector
 
+This connector uses OAuth 2.0 machine-to-machine (M2M) authentication, which means that you do not need to set up a Provider App before getting started. (Provider apps are only required for providers that use OAuth2 Authorization Code grant type.)
+
 To start integrating with NetSuite:
 - Create a manifest file like the [example](https://github.com/amp-labs/samples/blob/main/netsuiteM2M/amp.yaml).
 - Deploy it using the [amp CLI](/cli/overview).
@@ -75,6 +77,7 @@ To start integrating with NetSuite:
 - Start using the connector!
    - If your integration has [Read Actions](/read-actions), you'll start getting webhook messages.
    - If your integration has [Write Actions](/write-actions), you can start making API calls to our Write API.
+   - If your integration has [Proxy Actions](/proxy-actions), you can start making Proxy API calls.
 
 ## Customer guide
 
