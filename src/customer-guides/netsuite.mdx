@@ -1,6 +1,6 @@
 ---
 title: "NetSuite"
-description: "Connect NetSuite with OAuth 2.0 Client Credentials: install the bundle, create an integration record, generate a certificate, and map it to a role."
+description: "Connect NetSuite with OAuth 2.0 Client Credentials: create an integration record, generate a certificate, and map it to a role."
 ---
 
 This guide walks you through connecting your NetSuite account to an integration using OAuth 2.0 Client Credentials (Machine to Machine).
@@ -8,6 +8,8 @@ This guide walks you through connecting your NetSuite account to an integration 
 ## Before installing a NetSuite integration
 
 You will need **Administrator access** to your NetSuite account.
+
+<Note>**Connecting a sandbox account?** Complete all the steps in this guide in the sandbox itself, and use the Client ID, Certificate ID, and private key from that setup. NetSuite doesn't copy the machine-to-machine setup from production to a sandbox, and refreshing a sandbox clears it.</Note>
 
 <Note>Steps 1 and 2 apply only if the provider of the integration gave you a bundle to install. If not, start at step 3.</Note>
 
@@ -165,9 +167,7 @@ If you installed a bundle, it includes a custom role with the permissions needed
 
 ## Installing the integration
 
-When you are installing the integration, you will be prompted for a number of inputs:
-
-Here is where to find each value:
+When you are installing the integration, you will be prompted for a number of inputs. Here is where to find each value:
 
 | Input | Where to find it |
 |---|---|
@@ -177,4 +177,4 @@ Here is where to find each value:
 | **NetSuite URL Prefix** | The first part of your NetSuite URL. For `https://1234567.app.netsuite.com`, it's `1234567`. |
 | **RESTlet Deployment URL** | Only requested if the integration uses the RESTlet. It's shown in the Deployments tab of the script (see step 2), and looks like `/app/site/hosting/restlet.nl?script=3045&deploy=1`. |
 
-<Note>**Sandbox accounts**: Use the prefix from your sandbox's URL. For `https://1234567-sb1.app.netsuite.com`, it's `1234567-sb1`. Don't use the account ID shown on the Company Information page (such as `1234567_SB1`), because it has an underscore and the connection won't work. NetSuite doesn't copy the machine-to-machine setup from production to a sandbox, and refreshing a sandbox clears it. Complete the steps in this guide in the sandbox itself, and use the Client ID, Certificate ID, and private key from that setup.</Note>
+<Note>**Sandbox accounts**: Use the prefix from your sandbox's URL. For `https://1234567-sb1.app.netsuite.com`, it's `1234567-sb1`. Don't use the account ID shown on the Company Information page (such as `1234567_SB1`), because it has an underscore and the connection won't work.</Note>
