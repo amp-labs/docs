@@ -68,6 +68,10 @@ Fields can either be required or optional. If a field is required, then all user
           - fieldName: company
 ```
 
+This is how the user sees these fields in the [InstallIntegration](/embeddable-ui-components#install-integration) UI component:
+
+<img src="/images/read-actions-required-optional-fields.png" alt="An object's settings in the InstallIntegration component. Email, First Name and Last Name, labeled requiredFields, are listed as fields the app reads. Company, labeled optionalFields, is a checkbox the user can choose to select." style={{ maxWidth: "486px", width: "100%" }} />
+
 #### Nested fields
 
 Some providers return data with nested structures. You can reference nested fields using [JSONPath bracket notation](/object-and-field-mapping#nested-field-mapping): `$['parentField']['childField']`.
@@ -111,9 +115,29 @@ If you want to give your user the option to pick from any of the fields in their
           optionalFieldsAuto: all
 ```
 
+<img src="/images/read-actions-optional-fields-auto.png" alt="The Contact settings in the InstallIntegration component. Email, First Name and Last Name, labeled requiredFields, are listed as fields the app reads. Below, labeled optionalFieldsAuto: all, is a searchable list of every other Contact field with a Select all 63 fields checkbox." style={{ maxWidth: "486px", width: "100%" }} />
+
 ### Object and field mappings
 
 You might want to ask your users during the set up of the integration to map a field (standard or custom) to a concept in your product, because your various customers might be using different fields for the same purpose. You can also predefine object and field mappings that do not involve user interaction. Learn more in [Object and Field Mapping](/object-and-field-mapping).
+
+For example, this maps the Salesforce `account` object to `company`, and asks the user which field holds their notes for an account:
+
+```YAML YAML
+      objects:
+        - objectName: account
+          mapToName: company
+          destination: accountWebhook
+          requiredFields:
+          - fieldName: name
+          optionalFields:
+          # There is no fieldName for user-mapped fields
+          - mapToName: notes
+            mapToDisplayName: Account notes
+            prompt: Please select the field that contains notes for this account
+```
+
+<img src="/images/read-actions-field-mapping.png" alt="The Account settings in the InstallIntegration component. A banner labeled mapToName: company says Company in MailMonkey is mapped to Account in Salesforce. Below, a dropdown labeled mapToDisplayName: Account notes asks the user to pick a field, and a tooltip labeled prompt says Please select the field that contains notes for this account." style={{ maxWidth: "549px", width: "100%" }} />
 
 ### Always-enabled objects
 
