@@ -705,6 +705,7 @@ const baseConfig = {
             "customer-guides/netsuite",
             "customer-guides/salesforce",
             "customer-guides/salesforce-jwt",
+            "customer-guides/servicenow",
             "customer-guides/snowflake",
             "customer-guides/update-connection",
             "customer-guides/zoho"

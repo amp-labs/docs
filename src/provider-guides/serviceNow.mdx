@@ -6,10 +6,11 @@ title: "ServiceNow"
 
 ### Supported Actions
 This connector supports:
-- [Read Actions](/read-actions), including full historic backfill. Please note that incremental read is supported for `lead`, `contact`, `consumer`, `case`, `change` and `account` only. For all other objects, a full read of the ServiceNow instance will be done for each scheduled read. 
-
+- [Read Actions](/read-actions), including full historic backfill. Incremental read is supported for all readable objects listed below except `alarm`. For `alarm`, and for any object not listed on this page, each scheduled read fetches all records.
 - [Write Actions](/write-actions).
-* **Proxy Actions**, using the base URL `https://{{.workspace}}.service-now.com`.
+- [Proxy Actions](/proxy-actions), using the base URL `https://{{.workspace}}.service-now.com`.
+
+<Note>ServiceNow reads the date filter of an incremental read in the time zone of the user the integration acts as. Set that user's time zone to UTC so that no updates are missed.</Note>
 
 ### Supported Objects
 
@@ -21,12 +22,32 @@ The ServiceNow connector supports reading and writing to and from the following 
 - `alarm` ([Alarm Management Open API](https://www.servicenow.com/docs/bundle/zurich-api-reference/page/integrate/inbound-rest/concept/alarm-open-api.html))
 - `case` ([Case API](https://www.servicenow.com/docs/bundle/zurich-api-reference/page/integrate/inbound-rest/concept/case-api.html))
 - `change` ([Change Management API](https://www.servicenow.com/docs/bundle/zurich-api-reference/page/integrate/inbound-rest/concept/change-management-api.html))
+- `incident`
+- `incident_task`
+- `problem`
+- `problem_task`
+- `change_request`
+- `change_task`
+- `task`
+- `sc_request`
+- `sc_req_item`
+- `sc_task`
+- `sc_cat_item`
+- `kb_knowledge`
+- `cmdb_ci`
+- `alm_asset`
+- `sys_user`
+- `sys_user_group`
+- `sys_user_role`
+- `core_company`
+- `cmn_location`
+- `cmn_department`
 
 The ServiceNow connector only supports reading from the following objects:
 
 - `account` ([Account API](https://www.servicenow.com/docs/bundle/zurich-api-reference/page/integrate/inbound-rest/concept/account-api.html))
 
-The ServiceNow connector only supports writing to the following objects:
+The following objects are write-only. The ServiceNow connector can create and update them, but cannot read them:
 
 - `order` ([Order API](https://www.servicenow.com/docs/bundle/zurich-api-reference/page/integrate/inbound-rest/concept/order_csm-api.html))
 - `email` ([Email API](https://www.servicenow.com/docs/bundle/zurich-api-reference/page/integrate/inbound-rest/concept/email-api.html))
@@ -36,56 +57,21 @@ The ServiceNow connector only supports writing to the following objects:
 - `ai_dataset` ([AI Assets API](https://www.servicenow.com/docs/bundle/zurich-api-reference/page/integrate/inbound-rest/concept/ai-assets-api.html#title_ai-asset-dataset-POST-ai_dataset))
 - `ai_system` ([AI Assets API](https://www.servicenow.com/docs/bundle/zurich-api-reference/page/integrate/inbound-rest/concept/ai-assets-api.html#title_ai-asset-system-POST))
 
+More objects are supported than are listed here. For the full list, see the [connector's supported objects](https://github.com/amp-labs/connectors/blob/main/providers/servicenow/support.go).
 
 ### Example Integration
 
 For an example manifest file of a ServiceNow integration, visit our [samples repo on Github](https://github.com/amp-labs/samples/blob/main/servicenow/amp.yaml).
 
+## Using the connector
 
-## Before You Get Started
+This connector uses OAuth2 Client Credentials grant type, which means that you do not need to set up a Provider App before getting started. (Provider apps are only required for providers that use OAuth2 Authorization Code grant type.)
 
-To integrate ServiceNow with Ampersand, you will need [a ServiceNow Instance](https://www.servicenow.com/).
+Use `serviceNowClientCredentials` as the provider in your `amp.yaml`.
 
-Once your instance is set up, you'll need to create a ServiceNow application and obtain the following credentials:
+Each customer creates an OAuth application in their own ServiceNow instance. When installing your integration, they enter:
 * Client ID
 * Client Secret
+* Instance name (for example `dev1234` if their URL is `https://dev1234.service-now.com`)
 
-You will then use these credentials to connect your application to Ampersand.
-
-### Create a ServiceNow Instance
-
-If you don't already have a ServiceNow instance:
-* Go to the [ServiceNow Developer Portal](https://developer.servicenow.com/dev.do#!/home).
-* Sign up for a Personal Developer Instance (PDI).
-
-### Creating a ServiceNow Application
-
-Follow the steps below to create a ServiceNow application:
-1. Log in to your **ServiceNow** instance.
-2. Navigate to **System OAuth** > **Application Registry**.
-3. Click **New** to create a new application.
-4. Choose **Create an OAuth API endpoint for external clients**.
-5. Fill in the required fields:
-   - Name: Your application name
-   - Client ID: Will be auto-generated
-   - Client Secret: Will be auto-generated
-6. In the **Redirect URL** field, enter: `https://api.withampersand.com/callbacks/v1/oauth`
-7. Set the appropriate access and refresh token lifespan.
-8. Click **Submit**.
-
-![Alt text](/images/provider-guides/servicenow.gif)
-
-Note the **Client ID** and **Client Secret**, as you will need them to connect your app to Ampersand.
-
-## Add Your ServiceNow App Info to Ampersand
-
-1. Log in to your [Ampersand Dashboard](https://dashboard.withampersand.com).
-2. Select the project where you want to create a *ServiceNow* integration.
-3. Select **Provider Apps**.
-4. Select *ServiceNow* from the **Provider** list.
-5. Enter the previously obtained **Client ID** in the **Client ID** field.
-6. Enter the **Client Secret** in the **Client Secret** field.
-
-![Alt text](/images/provider-guides/servicenow1.gif)
-
-7. Click **Save Changes**.
+Share the [ServiceNow customer guide](/customer-guides/servicenow) with your customers. It walks them through turning on the client credentials grant, creating the application, giving it access to the APIs your integration uses, and finding their credentials. Their instance must be on the Washington DC release or later.
