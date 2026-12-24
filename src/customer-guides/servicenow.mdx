@@ -1,0 +1,121 @@
+---
+title: ServiceNow
+description: "Prepare ServiceNow for an integration by turning on the client credentials grant, creating an OAuth application, and finding your Client ID, Client Secret and instance name."
+---
+
+## Checklist before installing a ServiceNow integration
+
+We recommend completing the following steps before installing the ServiceNow integration to ensure a smooth setup.
+
+You will need the **admin** role on your ServiceNow instance, and the instance must be on the **Washington DC** release or later. To check your release, go to **All** → **System Diagnostics** → **Stats** and look for **Build name**.
+
+![Img](/images/customer-guides/servicenow/release.png)
+
+<Note>Menu names below are for the Next Experience interface, where the **Filter** box is inside the **All** menu. On the classic interface, use the filter navigator at the top of the left sidebar instead.</Note>
+
+### 1. Turn on the Client Credentials Grant
+
+This setting is off by default on every release and usually has to be created.
+
+1. Log in to your **ServiceNow** instance as an administrator.
+2. Click **All** at the top left, type `System Properties` in the **Filter** box, and open **System Properties**. The property itself can't be found from the **All** menu. If no **System Properties** link appears, type `sys_properties.list` and press **Enter**.  
+   ![Img](/images/customer-guides/servicenow/system-properties.png)
+3. The properties list may open with a filter already applied, which can hide the property. To clear it, click **All** in the filter line just below the **System Properties** header. This is not the **All** menu at the top of the page.
+4. Use the search box next to **Name** to search for `glide.oauth.inbound.client.credential.grant_type.enabled`.  
+   ![Img](/images/customer-guides/servicenow/property-search.png)
+5. If the property appears, open it, set **Value** to `true`, and click **Update**.
+6. If no record appears, click **New** and provide the following details:
+   - **Name**: `glide.oauth.inbound.client.credential.grant_type.enabled`
+   - **Type**: true | false
+   - **Value**: `true`  
+   ![Img](/images/customer-guides/servicenow/property-new.png)
+7. Click **Submit**.
+
+For more information, refer to [ServiceNow's official documentation](https://www.servicenow.com/docs/r/platform-security/authentication/create-cc-sys-prop.html).
+
+### 2. Create an OAuth Application
+
+The screen for this step depends on your release.
+
+<Tabs>
+  <Tab title="Zurich and later">
+
+  1. Click **All** and go to **Machine Identity Console** → **Inbound integrations** → **New integration**.
+  2. Select **OAuth - Client credentials grant**.  
+     ![Img](/images/customer-guides/servicenow/new-integration.png)
+  3. Under **Details**, provide the following:
+     - **Name**: (Your preference, for example `Ampersand`)
+     - **Provider name**: (Your preference, for example `Ampersand`)
+     - **OAuth application user**: The user the integration acts as. Every record the integration reads or writes is accessed with this user's roles.
+
+     ServiceNow fills in the **Client ID** and **Client secret** for you.  
+     ![Img](/images/customer-guides/servicenow/app-details.png)
+  4. Under **Auth scope**, create a scope for the integration:
+     - Click **Create auth scope**, enter a name, for example `ampersand`, and click **Save**.
+     - In the **Auth scope** list, select the scope you just created.
+  5. In **Limit authorization to the following APIs**, add every API the integration uses (see the list in Step 3).
+  6. Keep **Allow access only to APIs in selected scope** selected.  
+     ![Img](/images/customer-guides/servicenow/app-scope.png)
+  7. Click **Save**.
+
+  </Tab>
+  <Tab title="Washington DC, Xanadu and Yokohama">
+
+  1. Click **All** and go to **System OAuth** → **Application Registry**.
+  2. Click **New**, then select **Create an OAuth API endpoint for external clients**.
+  3. Provide the following details:
+     - **Name**: (Your preference, for example `Ampersand`)
+     - **Client Secret**: Leave empty. ServiceNow generates one when you save.
+  4. If the form has no **OAuth Application User** field, add it: click the more options icon in the form header, go to **Configure** → **Form Design**, add **OAuth Application User** from the list of fields, and save.
+  5. Set **OAuth Application User** to the user the integration acts as. Every record the integration reads or writes is accessed with this user's roles.
+  6. In the **Auth Scopes** list at the bottom of the form, double-click **Insert a new row…** and select your scope, for example `ampersand`. If the scope doesn't exist yet, save the application, create the scope in Step 3, then come back and add it here.
+  7. Click **Submit**.
+
+  </Tab>
+</Tabs>
+
+<Note>The **OAuth Application User** can be an existing administrator. If you prefer to limit what the integration can access, create a dedicated user with only the roles it needs and select that user instead. To create one, go to **All** → **User Administration** → **Users** and click **New**.</Note>
+
+![Img](/images/customer-guides/servicenow/integration-user.png)
+
+For more information, refer to [ServiceNow's official documentation](https://www.servicenow.com/docs/r/platform-security/authentication/client-credentials.html).
+
+### 3. Give the Application Access to the APIs
+
+An auth scope only allows the APIs attached to it. Calls to any other API fail with `Access to unscoped api is not allowed`.
+
+If you already created the scope and listed the APIs while creating the application in the **Machine Identity Console**, skip to Step 4. On earlier releases, this is where you create the scope.
+
+1. Click **All** and go to **API Auth Scopes** → **REST API Auth Scope**. If you can't find it, type `REST API Auth Scope` in the **Filter** box.
+2. Click **New** and provide the following details:
+   - **Name**: (Your preference, for example `Table API Scope`)
+   - **REST API**: Table API
+   - **Auth Scope**: Click the magnifying glass icon next to the field. A window titled **Authentication Scopes** opens, listing every auth scope on the instance.  
+     ![Img](/images/customer-guides/servicenow/auth-scope-lookup.png)
+     - If your scope is listed, click its name to select it.
+     - To create a new scope, click **New** at the top of that list, enter a **Name** (for example `ampersand`), and click **Submit**. Then select it.
+   - Leave the three **Apply auth scope to all…** checkboxes (HTTP methods, versions, resources) selected.  
+   ![Img](/images/customer-guides/servicenow/rest-api-auth-scope.png)
+3. Click **Submit**.
+4. Repeat for every other API the integration uses, selecting the same scope each time:
+   - **Table API**: incidents, problems, change requests, users and other standard tables. Also needed to update contacts and consumers.
+   - **Contact**: contacts (requires Customer Service Management)
+   - **Consumer**: consumers (requires Customer Service Management)
+   - **Account**: accounts (requires Customer Service Management)
+   - **Case**: cases (requires Customer Service Management)
+
+The change takes effect as soon as you save. You can add more APIs later without reconnecting the integration.
+
+<Note>If the **REST API Auth Scope** menu doesn't exist, install the **REST API Auth Scope** plugin (`com.glide.rest.auth.scope`) from **System Applications** → **All Available Applications** → **All**.</Note>
+
+For more information, refer to [ServiceNow's official documentation](https://www.servicenow.com/docs/r/platform-security/authentication/configure-rest-api-auth-scope.html).
+
+### 4. Get the Client ID, Client Secret and Instance Name
+
+1. Open the application created in Step 2. On Zurich and later it is under **Machine Identity Console** → **Inbound integrations**. On earlier releases it is under **System OAuth** → **Application Registry**.
+2. Copy the **Client ID**.
+3. Copy the **Client Secret** with the copy icon next to the field. To see it first, click the eye icon (Machine Identity Console) or the lock icon (Application Registry).  
+   ![Img](/images/customer-guides/servicenow/secrets.png)
+4. You will also need your instance name (`workspace`). This is the first part of your ServiceNow URL. For example, if your URL is `https://dev1234.service-now.com`, the instance name is `dev1234`.
+
+Enter the **Client ID**, **Client Secret** and **Instance** when installing the integration.
