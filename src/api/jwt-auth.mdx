@@ -11,6 +11,10 @@ When you first start using Ampersand's [prebuilt UI components](/embeddable-ui-c
 Do not do JWT signing in the frontend. It invalidates the security model.
 </Warning>
 
+<Tip>
+If your users sign in through Clerk, Auth0, Okta or another identity provider, Ampersand can verify the provider's JWTs, and you don't need a key of your own. See [Use your identity provider](#use-your-identity-provider).
+</Tip>
+
 ## Overview
 
 You sign JWTs on your server with a private key, and Ampersand verifies them with the public key you registered. The steps are:
@@ -217,6 +221,112 @@ async function generateJWT({ subject, groupRef, consumerRef }) {
 }
 ```
 
+## Use your identity provider
+
+Identity providers sign JWTs for your users, and publish the public keys at a URL, as a JSON Web Key Set (JWKS). When you register that URL as a JWKS endpoint, Ampersand verifies the provider's JWTs with those keys. You have no key to generate, store or replace: when the provider changes its keys, Ampersand picks up the new ones.
+
+### 1. Configure the JWTs in your provider
+
+Ampersand accepts a JWT from your provider if it has these claims:
+
+| Claim | Value |
+|---|---|
+| `iss` | The issuer you register, exactly, including any trailing slash |
+| `aud` | Contains the audience you register |
+| `sub` | Any string. Providers set it to the user's ID |
+| `groupRef`, `consumerRef` | The user's group and the user, as for [the JWTs you sign yourself](#4-generate-jwts-in-your-server) |
+| `iat`, `exp` | At most 10 minutes apart |
+
+<Warning>
+Take `groupRef` and `consumerRef` from data that your users can't change, such as the ID of their organization. A user who can change their `groupRef` can access another customer's data. For example, never use Clerk's `unsafeMetadata` or Auth0's `user_metadata`.
+</Warning>
+
+Choose an audience that only the JWTs meant for Ampersand have, such as `https://api.withampersand.com`. Otherwise Ampersand also accepts JWTs that your provider made for something else.
+
+<Tabs>
+<Tab title="Clerk">
+Create a [JWT template](https://clerk.com/docs/guides/sessions/jwt-templates) named `ampersand`, with these claims:
+
+```json
+{
+  "aud": "https://api.withampersand.com",
+  "groupRef": "{{org.id}}",
+  "consumerRef": "{{user.id}}"
+}
+```
+
+The template's token lifetime is 60 seconds by default, which works. If you change it, don't go over 600 seconds.
+
+- **Issuer**: your Clerk Frontend API URL, such as `https://clerk.example.com`
+- **JWKS URL**: `https://clerk.example.com/.well-known/jwks.json`
+
+`{{org.id}}` is empty when the user has no active organization, and Ampersand rejects a JWT without a `groupRef`.
+</Tab>
+<Tab title="Auth0">
+Create an API whose identifier is your audience, and set its token expiration to 600 seconds or less. The default is 24 hours, which Ampersand rejects.
+
+Add the claims in a [post-login Action](https://auth0.com/docs/customize/actions/explore-triggers/signup-and-login-triggers/login-trigger):
+
+```javascript
+exports.onExecutePostLogin = async (event, api) => {
+  if (!event.organization) return; // The user didn't sign in to an organization.
+
+  api.accessToken.setCustomClaim('groupRef', event.organization.id);
+  api.accessToken.setCustomClaim('consumerRef', event.user.user_id);
+};
+```
+
+- **Issuer**: `https://YOUR_DOMAIN/`, with the trailing slash
+- **JWKS URL**: `https://YOUR_DOMAIN/.well-known/jwks.json`
+</Tab>
+<Tab title="Okta">
+Use a custom authorization server. Set its audience, add `groupRef` and `consumerRef` as access token claims, and set the access token lifetime in its access policy rule to 10 minutes or less.
+
+- **Issuer**: `https://YOUR_DOMAIN/oauth2/YOUR_SERVER_ID`
+- **JWKS URL**: `https://YOUR_DOMAIN/oauth2/YOUR_SERVER_ID/v1/keys`
+</Tab>
+</Tabs>
+
+If you're not sure of the issuer or the JWKS URL, open your issuer's URL followed by `/.well-known/openid-configuration`. They are the `issuer` and `jwks_uri` in that document.
+
+### 2. Register the JWKS endpoint
+
+In the [Ampersand Dashboard](https://dashboard.withampersand.com/projects/_/jwt-keys), click **New JWKS Endpoint**, and enter the issuer, the audience and the JWKS URL. You can also use the [Create a new JWKS endpoint](/reference/jwks-endpoint/create-a-new-jwks-endpoint) API endpoint.
+
+Ampersand fetches the key set before it saves the endpoint, and tells you if something is wrong. The URL must use HTTPS, be reachable from the internet, and answer without a redirect. RSA, elliptic curve, Ed25519 and ML-DSA keys work, and each must have a `kid`.
+
+### 3. Return the provider's JWT from `getToken`
+
+The JWT doesn't have to come from your server. For example, with Clerk and a JWT template named `ampersand`:
+
+```javascript
+import { useAuth } from '@clerk/clerk-react';
+import { AmpersandProvider } from '@amp-labs/react';
+
+function App() {
+  const { getToken } = useAuth();
+
+  const options = {
+    project: 'my-ampersand-project',
+    getToken: () => getToken({ template: 'ampersand' }),
+  };
+
+  return (
+    <AmpersandProvider options={options}>
+        // You can use any of the Ampersand components here.
+    </AmpersandProvider>
+  )
+}
+```
+
+The `groupRef` and `consumerRef` that you give to Ampersand's components must be the same as the ones in the JWT.
+
+If you call the Ampersand API directly and the project ID isn't in the URL, send it in the `X-Amp-Project-Id` header.
+
+### If a JWT is rejected
+
+Ampersand returns a 401 that says which check failed. If your provider is down, Ampersand uses the keys it already has for up to an hour. After you deactivate or delete a JWKS endpoint, it can take up to 10 minutes for Ampersand to stop accepting its JWTs.
+
 ## Key management API endpoints
 
 The backend provides these endpoints for managing JWT keys:
@@ -226,6 +336,14 @@ The backend provides these endpoints for managing JWT keys:
 - [Get a specific key](/reference/jwt-key/get-a-specific-jwt-key)
 - [Update a key's label or status](/reference/jwt-key/update-a-jwt-key)
 - [Delete a key](/reference/jwt-key/delete-a-jwt-key)
+
+And these for managing JWKS endpoints:
+
+- [Register a new endpoint](/reference/jwks-endpoint/create-a-new-jwks-endpoint)
+- [List all endpoints for a project](/reference/jwks-endpoint/list-jwks-endpoints)
+- [Get a specific endpoint](/reference/jwks-endpoint/get-a-specific-jwks-endpoint)
+- [Update an endpoint's label, URL or status](/reference/jwks-endpoint/update-a-jwks-endpoint)
+- [Delete an endpoint](/reference/jwks-endpoint/delete-a-jwks-endpoint)
 
 ## Important security notes
 
