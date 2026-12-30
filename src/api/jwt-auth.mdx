@@ -1,6 +1,6 @@
 ---
 title: "Access via JWT"
-description: "Generate an RSA key pair, register the public key with Ampersand, sign JWTs on your server, and fetch them in your frontend to authenticate API requests."
+description: "Choose a signing algorithm, register your key with Ampersand, sign JWTs on your server, and fetch them in your frontend to authenticate API requests."
 ---
 
 This guide explains how to generate and use JWTs for authentication, so that you can securely interact with Ampersand APIs from your frontend and your customers will only have access to their own Ampersand installations.
@@ -13,87 +13,113 @@ Do not do JWT signing in the frontend. It invalidates the security model.
 
 ## Overview
 
-The overall flow uses RSA-based JWT tokens with RS256 signing. It consists of:
-1. **RSA Key Pair Generation** - Create a public/private key pair.
-2. **Key Registration** - Register the public key with Ampersand.
-3. **JWT Token Generation** - Create signed JWT tokens in your server.
-4. **API Authentication** - Use JWTs to authenticate API requests made by your frontend code, by providing a `getToken` method to the Ampersand UI library.
+You sign JWTs on your server with a private key, and Ampersand verifies them with the public key you registered. The steps are:
+1. **Choose an algorithm** that your JWT library supports.
+2. **Generate a key pair** - Create a private key and its public key.
+3. **Register the key** - Give Ampersand the public key.
+4. **Generate JWTs** - Create signed JWTs in your server.
+5. **Fetch JWTs in your frontend** - Provide a `getToken` method to the Ampersand UI library, which uses the JWTs to authenticate its API requests.
 
-## 1. Generate RSA key pair
+## 1. Choose an algorithm
 
-First, generate an RSA key pair for signing JWTs. You can use any crypto library that can generate an RSA key pair. Only the RS256 algorithm is supported. The example below uses the Node.js library `crypto`.
+Use `ML-DSA-65` if your JWT library supports it. Otherwise, use `RS256`, which every library supports.
 
-You only need to do this step when you first implement JWT auth, and every time you want to rotate keys.
+| Algorithm | Post-quantum | What you register |
+|---|---|---|
+| `ML-DSA-65` (recommended), `ML-DSA-87`, `ML-DSA-44` | Yes | Public key |
+| `HS256` | Yes | A secret that you share with Ampersand |
+| `Ed25519` | No | Public key |
+| `ES256`, `ES384`, `ES512` | No | Public key (P-256, P-384, P-521) |
+| `PS256`, `PS384`, `PS512` | No | RSA public key, 2048 bits or more |
+| `RS256`, `RS384`, `RS512` | No | RSA public key, 2048 bits or more |
 
-```javascript
-const crypto = require('crypto');
-const fs = require('fs');
+A large enough quantum computer could work out the private key from the public key of any algorithm marked "No", and then sign JWTs as you. Only the ML-DSA algorithms and `HS256` are safe from that.
 
-// Generate RSA key pair (2048-bit recommended)
-const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
-  modulusLength: 2048,
-  publicKeyEncoding: {
-    type: 'spki',
-    format: 'pem'
-  },
-  privateKeyEncoding: {
-    type: 'pkcs1',
-    format: 'pem'
-  }
+ML-DSA is new, so check your library and runtime first. In Node.js, [`jose`](https://github.com/panva/jose) supports it from version 6.1, on Node.js 24.7 or later. The `jsonwebtoken` library doesn't support it.
+
+<Note>
+An `ML-DSA-65` JWT is about 4 KB longer than an `RS256` one, and it is sent in the `Authorization` header. Ampersand accepts headers of that size. If your frontend's requests pass through your own proxy first, check that its header size limit allows it.
+</Note>
+
+If you need post-quantum signing but your library doesn't support ML-DSA, see [Use HS256](#use-hs256).
+
+## 2. Generate a key pair
+
+You only need to do this step when you first implement JWT auth, and every time you want to [replace a key](#replace-a-key).
+
+<CodeGroup>
+```javascript ML-DSA-65
+// Requires Node.js 24.7 or later.
+import { generateKeyPairSync } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+
+const { publicKey, privateKey } = generateKeyPairSync('ml-dsa-65', {
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
 });
 
-// Persist the keys somewhere
-fs.writeFileSync('private_key.pem', privateKey);
-fs.writeFileSync('public_key.pem', publicKey);
-
-console.log('RSA key pair generated successfully!');
+// Move the private key to your secret manager, and delete this file.
+writeFileSync('private_key.pem', privateKey, { mode: 0o600 });
+writeFileSync('public_key.pem', publicKey);
 ```
 
-## 2. Register public key with Ampersand
+```javascript RS256
+import { generateKeyPairSync } from 'node:crypto';
+import { writeFileSync } from 'node:fs';
+
+const { publicKey, privateKey } = generateKeyPairSync('rsa', {
+  modulusLength: 2048,
+  publicKeyEncoding: { type: 'spki', format: 'pem' },
+  privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+});
+
+// Move the private key to your secret manager, and delete this file.
+writeFileSync('private_key.pem', privateKey, { mode: 0o600 });
+writeFileSync('public_key.pem', publicKey);
+```
+</CodeGroup>
+
+## 3. Register the public key with Ampersand
 
 ### Using the Ampersand Dashboard
 
-You can add your RSA public key and view your existing Key IDs (kid) directly in the [Ampersand Dashboard](https://dashboard.withampersand.com/projects/_/jwt-keys).
+You can add your public key and view your existing Key IDs (kid) directly in the [Ampersand Dashboard](https://dashboard.withampersand.com/projects/_/jwt-keys). Select the algorithm that you generated the key for.
 
 ![JWT Key Management in Dashboard](/images/jwt-dashboard.png)
 
 ### Using the API
 
-You can also register the public key programmatically using the [Create a new JWT key endpoint](/reference/jwt-key/create-a-new-jwt-key).
+You can also register the public key programmatically using the [Create a new JWT key endpoint](/reference/jwt-key/create-a-new-jwt-key). Send its `algorithm` along with it.
 
-## 3. Generate JWT tokens in server
+## 4. Generate JWTs in your server
 
-Create JWT tokens for a particular `groupRef` and `consumerRef` combo using public and private keys generated in step 1. You can use any library of choice that can sign JWT keys. The example below uses the Node.js library `jsonwebtoken`.
+Create a JWT for a particular `groupRef` and `consumerRef` combination, signed with the private key from step 2. You can use any library that supports your algorithm. The example below uses the Node.js library `jose`.
 
-You need to then expose an API endpoint that your frontend code can call to fetch a JWT token.
+You then need to expose an API endpoint that your frontend code can call to fetch a JWT.
 
 ```javascript
-const jwt = require('jsonwebtoken');
-const fs = require('fs');
+import express from 'express';
+import { SignJWT, importPKCS8 } from 'jose';
 
-// Function for generating JWT
-function generateJWT(keyId, claims, ttlSeconds = 600) {
-  const privateKey = fs.readFileSync('private_key.pem', 'utf8');
-  
-  // JWT payload with required claims
-  const payload = {
-    sub: claims.subject,
-    groupRef: claims.groupRef,
-    consumerRef: claims.consumerRef,
-    iat: Math.floor(Date.now() / 1000), // Issued at time
-    // Expiry time, the max TTL allowed is 600 seconds.
-    exp: Math.floor(Date.now() / 1000) + ttlSeconds
-  };
+// The algorithm you registered the key with.
+const ALGORITHM = 'ML-DSA-65';
 
-  // Sign the token
-  const token = jwt.sign(payload, privateKey, {
-    algorithm: 'RS256',
-    header: {
-      kid: keyId  // Key ID returned by Ampersand in step 2.
-    }
-  });
+// The private key from step 2, in PEM format.
+const privateKey = await importPKCS8(process.env.AMPERSAND_JWT_PRIVATE_KEY, ALGORITHM);
 
-  return token;
+async function generateJWT({ subject, groupRef, consumerRef }) {
+  return new SignJWT({ groupRef, consumerRef })
+    .setProtectedHeader({
+      alg: ALGORITHM,
+      kid: process.env.AMPERSAND_JWT_KEY_ID, // Key ID returned by Ampersand in step 3.
+    })
+    // The subject can be any string that helps you with debugging,
+    // such as username, email, etc. Ampersand doesn't pay attention
+    // to this field.
+    .setSubject(subject)
+    .setIssuedAt()
+    .setExpirationTime('5m') // The maximum is 10 minutes.
+    .sign(privateKey);
 }
 
 // Expose an API that your frontend code can call.
@@ -103,29 +129,23 @@ const app = express();
 app.use(express.json());
 
 app.post('/api/generate-jwt', async (req, res) => {
-  try {
-    const { groupRef, consumerRef } = req.body;
-    
-    const token = generateJWT('your-key-id', {
-      groupRef: groupRef,
-      consumerRef: consumerRef,
-      // The subject can be any string that helps you with debugging,
-      // such as username, email, etc. Ampersand doesn't pay attention
-      // to this field.
-      subject: 'user@example.com',
-    }, 300); // 5 minute expiration
+  const { groupRef, consumerRef } = req.body;
 
-    res.json(token);
+  // Check here that the signed-in user is this consumer, and belongs to this group.
+  // Without this check, any user can get a JWT for another customer's data.
+
+  try {
+    res.json(await generateJWT({ subject: 'user@example.com', groupRef, consumerRef }));
   } catch (error) {
     res.status(500).json({
       error: 'Internal server error',
-      message: 'Failed to generate JWT token'
+      message: 'Failed to generate JWT token',
     });
   }
 });
 ```
 
-## 4. Fetch JWT token in frontend
+## 5. Fetch JWTs in your frontend
 
 <Note> This functionality is only available in `@amp-labs/react` version `2.8.7` and above.</Note>
 
@@ -141,7 +161,7 @@ import '@amp-labs/react/styles';
 
 const options = {
   project: 'my-ampersand-project',
-  getToken: ({consumerRef, groupRef}) => {
+  getToken: async ({consumerRef, groupRef}) => {
     const token = await getTokenFromMyBackend(consumerRef, groupRef);
     return token;
   }
@@ -156,11 +176,52 @@ function App() {
 }
 ```
 
+## Replace a key
+
+Replace a key to rotate it regularly, or to move to another algorithm. A key's algorithm can't be changed, so moving from `RS256` to `ML-DSA-65` means registering a new key:
+
+1. Generate a new key pair and register the new public key. Both keys work from now on.
+2. Change your server to sign with the new private key, the new Key ID, and, if it changed, the new algorithm.
+3. Wait 10 minutes, so that the last JWTs signed with the old key expire.
+4. Deactivate the old key in the dashboard. You can activate it again if something still uses it.
+5. Delete the old key when you're sure that nothing does.
+
+It can take up to 10 minutes for Ampersand to stop accepting a key that you deactivate or delete.
+
+<Warning>
+Moving to `ML-DSA-65` only protects your project once the old key is deactivated. Until then, Ampersand still accepts JWTs signed with it.
+</Warning>
+
+## Use HS256
+
+`HS256` signs and verifies with the same secret, so you share it with Ampersand. Anyone who has the secret can sign JWTs for any of your users. `ML-DSA-65` is safer, because your private key never leaves your server. Use `HS256` only if you need post-quantum signing and your library doesn't support ML-DSA.
+
+To register a secret, select `HS256` in the dashboard and click **Generate**, or send `secret` instead of `publicKeyPem` to the [Create a new JWT key endpoint](/reference/jwt-key/create-a-new-jwt-key). The secret must be at least 32 bytes long, and can't start or end with whitespace.
+
+Save the secret in your secret manager before you submit it. Ampersand stores it encrypted, and never shows or returns it again. If you lose it, register a new one.
+
+Ampersand uses the secret's bytes exactly as you entered them. If it looks like base64 or hex, don't decode it before signing:
+
+```javascript
+import { SignJWT } from 'jose';
+
+const secret = new TextEncoder().encode(process.env.AMPERSAND_JWT_SECRET);
+
+async function generateJWT({ subject, groupRef, consumerRef }) {
+  return new SignJWT({ groupRef, consumerRef })
+    .setProtectedHeader({ alg: 'HS256', kid: process.env.AMPERSAND_JWT_KEY_ID })
+    .setSubject(subject)
+    .setIssuedAt()
+    .setExpirationTime('5m')
+    .sign(secret);
+}
+```
+
 ## Key management API endpoints
 
 The backend provides these endpoints for managing JWT keys:
 
-- [Register a new public key](/reference/jwt-key/create-a-new-jwt-key)
+- [Register a new key](/reference/jwt-key/create-a-new-jwt-key)
 - [List all keys for a project](/reference/jwt-key/list-jwt-keys)
 - [Get a specific key](/reference/jwt-key/get-a-specific-jwt-key)
 - [Update a key's label or status](/reference/jwt-key/update-a-jwt-key)
@@ -168,8 +229,8 @@ The backend provides these endpoints for managing JWT keys:
 
 ## Important security notes
 
-1. **Private Key Security**: Never expose private keys in client-side code. Store them securely on your backend servers.
+1. **Private key security**: Never expose private keys or `HS256` secrets in client-side code. Store them securely on your backend servers.
 
-2. **Token Expiration**: Tokens can have a maximum TTL of 10 minutes (600 seconds). The Ampersand UI library will automatically call the `getToken` function you provide when the token expires.
+2. **Token expiration**: Tokens can have a maximum TTL of 10 minutes (600 seconds). The Ampersand UI library will automatically call the `getToken` function you provide when the token expires.
 
-3. **Key Rotation**: Regularly rotate your RSA key pairs for better security.
+3. **Key rotation**: Regularly [replace your keys](#replace-a-key) for better security.
