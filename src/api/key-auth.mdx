@@ -10,13 +10,34 @@ All API endpoints require authenticated access via an API key passed as a header
 
 If you don't have one yet, create as many as you'd like on the Ampersand Dashboard's [API Keys page](https://dashboard.withampersand.com/projects/_/api-keys).
 
+## Choose what to use
+
+<Warning>
+Never put a **Server or CLI** API key in frontend code, in development or production. Anyone who opens the page can read it, and it gives full access to your project. For production frontends, use [JWT authentication](/api/jwt-auth).
+</Warning>
+
+| Where your code runs | What to use |
+| --- | --- |
+| Production frontend | [JWT authentication](/api/jwt-auth) |
+| Development or getting-started frontend | **UI Library** API key |
+| Backend, CLI, or CI/CD | **Server or CLI** API key |
+
+Ampersand strongly recommends JWT authentication for every production workload that calls Ampersand from a browser.
+
+- **Server or CLI** keys are for your backend, the CLI, and CI/CD. Keep them on a server or in a secrets manager.
+- **UI Library** keys are only for development projects and getting started. Don't use them in production: they are visible in the browser, don't expire on their own, and aren't limited to one of your customers. A JWT is short-lived and limited to one user's own data.
+
+If a **Server or CLI** key has ever been in frontend code, treat it as exposed: create a new key, switch your code to it, and delete the old key right away.
+
 ## Create an API key
 
 <Frame caption="Create API key">![Generating an API key](/images/create-api-key.png)</Frame>
 
 1. Go to the [API Keys page](https://dashboard.withampersand.com/projects/_/api-keys) on the Ampersand Dashboard.
 2. Click the "New API Key" button.
-3. Give your API key a descriptive name, choose where you will use it, and click "Save changes".
+3. Give your API key a descriptive name, choose where you will use it, and click "Save changes":
+    - **Server or CLI**: for your backend, the CLI, and CI/CD. Never put it in frontend code.
+    - **UI Library**: for frontend code in development projects and while getting started. For production frontends, use [JWT authentication](/api/jwt-auth) instead.
 4. Copy your new API key and store it somewhere safe, such as a secrets manager. The Dashboard shows the full key only once, in the window that opens when you create it. After you close that window, the API Keys page shows only the key's first four characters.
 
 If you lose an API key, create a new one, switch your code to it, and then delete the old one.
