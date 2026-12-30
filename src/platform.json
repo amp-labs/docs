@@ -77451,7 +77451,7 @@
     "/projects/{projectIdOrName}/jwt-keys": {
       "post": {
         "summary": "Create a new JWT key",
-        "description": "Creates a new JWT key for the specified project with RSA public key for token verification",
+        "description": "Registers a key that Ampersand uses to verify the JWTs you sign. Send the public key in `publicKeyPem`,\nor for `HS256` the shared secret in `secret`. The key's `algorithm` can't be changed later: to move to\nanother algorithm, create a new key, sign with it, and then deactivate the old one.\n",
         "operationId": "createJWTKey",
         "tags": [
           "JWT Key"
@@ -77473,10 +77473,10 @@
             "application/json": {
               "schema": {
                 "type": "object",
+                "description": "Send `secret` when `algorithm` is `HS256`, and `publicKeyPem` for every other algorithm.",
                 "required": [
                   "label",
-                  "algorithm",
-                  "publicKeyPem"
+                  "algorithm"
                 ],
                 "properties": {
                   "label": {
@@ -77488,26 +77488,62 @@
                   },
                   "algorithm": {
                     "type": "string",
-                    "description": "The cryptographic JWT signing algorithm (currently only RS256 is supported)",
+                    "description": "The algorithm you sign your JWTs with. We recommend `ML-DSA-65` if your JWT library supports it.\nOnly the `ML-DSA` algorithms and `HS256` are post-quantum: the others can be broken by a large\nenough quantum computer.\n",
                     "enum": [
-                      "RS256"
+                      "ML-DSA-65",
+                      "ML-DSA-87",
+                      "ML-DSA-44",
+                      "HS256",
+                      "Ed25519",
+                      "ES256",
+                      "ES384",
+                      "ES512",
+                      "PS256",
+                      "PS384",
+                      "PS512",
+                      "RS256",
+                      "RS384",
+                      "RS512"
                     ],
-                    "example": "RS256"
+                    "example": "ML-DSA-65"
                   },
                   "publicKeyPem": {
                     "type": "string",
-                    "description": "RSA public key in PEM format for JWT signature verification",
+                    "description": "Public key in PEM format (`BEGIN PUBLIC KEY`) that your JWTs are verified with. Required for every\nalgorithm except `HS256`, which doesn't accept it. The key must be of the kind the algorithm uses.\nRSA keys (`RS*` and `PS*`) must have at least 2048 bits, and must be ordinary RSA keys, not ones\nrestricted to RSA-PSS.\n",
                     "format": "pem",
                     "example": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4f5wg5l2hKsTeNem/V41\nfGnJm6gOdrj8ym3rFkEjWT2btf2QisEgQG5WQwTfEUvUNR8JW5FQ0mKJ5I4LhXq6\nV5gN6kSKs2cUdD8Ky7Lj7kqn6I3l3r3F2fK9MFjZ8tU5z4z4yHdF6W2C3k5vf3f\n-----END PUBLIC KEY-----\n"
+                  },
+                  "secret": {
+                    "type": "string",
+                    "writeOnly": true,
+                    "description": "The secret you sign `HS256` JWTs with. Required for `HS256`; no other algorithm accepts it. It must\nbe at least 32 bytes long and can't start or end with whitespace. Its bytes are used exactly as you\nsend them: a base64 or hex string is not decoded. Ampersand stores it encrypted and never returns\nit, so save it in your secret manager.\n",
+                    "minLength": 32,
+                    "example": "<a random string of 32 bytes or more>"
                   }
                 }
               },
               "examples": {
-                "example1": {
-                  "summary": "Valid RSA JWT key creation",
+                "mlDsa65": {
+                  "summary": "ML-DSA-65 public key (recommended)",
                   "value": {
-                    "name": "production-key-1",
-                    "algorithm": "RSA",
+                    "label": "production-key-1",
+                    "algorithm": "ML-DSA-65",
+                    "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIHsjALBglghkgBZQMEAxIDggehAEhoPZGXjjHrPd24sEc0gtK4il9iWUn9j1il\n...\n-----END PUBLIC KEY-----\n"
+                  }
+                },
+                "hs256": {
+                  "summary": "HS256 secret",
+                  "value": {
+                    "label": "production-key-2",
+                    "algorithm": "HS256",
+                    "secret": "<a random string of 32 bytes or more>"
+                  }
+                },
+                "rs256": {
+                  "summary": "RS256 public key",
+                  "value": {
+                    "label": "production-key-3",
+                    "algorithm": "RS256",
                     "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4f5wg5l2hKsTeNem/V41\nfGnJm6gOdrj8ym3rFkEjWT2btf2QisEgQG5WQwTfEUvUNR8JW5FQ0mKJ5I4LhXq6\nV5gN6kSKs2cUdD8Ky7Lj7kqn6I3l3r3F2fK9MFjZ8tU5z4z4yHdF6W2C3k5vf3f\n-----END PUBLIC KEY-----\n"
                   }
                 }
@@ -77688,15 +77724,14 @@
                       "validationIssues": [
                         {
                           "field": "algorithm",
-                          "value": "ECDSA",
-                          "detail": "only RSA algorithm is supported",
-                          "remedy": "use 'RSA' as the algorithm"
+                          "detail": "supported algorithms are ML-DSA-65, ML-DSA-87, ML-DSA-44, HS256, Ed25519, ES256, ES384, ES512, PS256, PS384, PS512, RS256, RS384, RS512",
+                          "remedy": "use 'ML-DSA-65' if your JWT library supports it"
                         }
                       ]
                     }
                   },
                   "invalidPublicKey": {
-                    "summary": "Invalid public key format",
+                    "summary": "The key is not one the algorithm can use",
                     "value": {
                       "type": "https://httpstatuses.com/400",
                       "title": "Bad Request",
@@ -77705,8 +77740,24 @@
                       "validationIssues": [
                         {
                           "field": "publicKeyPem",
-                          "detail": "invalid RSA public key in PEM format",
-                          "remedy": "provide a valid RSA public key in PEM format"
+                          "detail": "public key does not match the algorithm",
+                          "remedy": "provide a public key for ML-DSA-65 in PEM format"
+                        }
+                      ]
+                    }
+                  },
+                  "invalidSecret": {
+                    "summary": "The HS256 secret is too short",
+                    "value": {
+                      "type": "https://httpstatuses.com/400",
+                      "title": "Bad Request",
+                      "status": 400,
+                      "detail": "invalid secret",
+                      "validationIssues": [
+                        {
+                          "field": "secret",
+                          "detail": "secret is shorter than 32 bytes",
+                          "remedy": "send at least 32 random bytes, with no whitespace around them"
                         }
                       ]
                     }
@@ -78007,7 +78058,7 @@
       },
       "get": {
         "summary": "List JWT keys",
-        "description": "Retrieves all JWT keys for the specified project, with optional filtering for active keys only",
+        "description": "Retrieves all JWT keys for the specified project, with optional filtering for active keys only. The secret of an `HS256` key is never returned.",
         "operationId": "listJWTKeys",
         "tags": [
           "JWT Key"
@@ -78073,15 +78124,28 @@
                       },
                       "algorithm": {
                         "type": "string",
-                        "description": "The cryptographic algorithm used",
+                        "description": "The algorithm that JWTs signed with this key use",
                         "enum": [
-                          "RSA"
+                          "ML-DSA-65",
+                          "ML-DSA-87",
+                          "ML-DSA-44",
+                          "HS256",
+                          "Ed25519",
+                          "ES256",
+                          "ES384",
+                          "ES512",
+                          "PS256",
+                          "PS384",
+                          "PS512",
+                          "RS256",
+                          "RS384",
+                          "RS512"
                         ],
-                        "example": "RSA"
+                        "example": "RS256"
                       },
                       "publicKeyPem": {
                         "type": "string",
-                        "description": "RSA public key in PEM format",
+                        "description": "Public key in PEM format. Empty for `HS256` keys, whose secret is never returned.",
                         "format": "pem",
                         "example": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4f5wg5l2hKsTeNem/V41\n-----END PUBLIC KEY-----\n"
                       },
@@ -78113,7 +78177,7 @@
                         "id": "550e8400-e29b-41d4-a716-446655440000",
                         "projectId": "123e4567-e89b-12d3-a456-426614174000",
                         "label": "production-key-1",
-                        "algorithm": "RSA",
+                        "algorithm": "RS256",
                         "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4f5wg5l2hKsTeNem/V41\n-----END PUBLIC KEY-----\n",
                         "active": true,
                         "createTime": "2024-01-15T10:30:00Z",
@@ -78123,11 +78187,21 @@
                         "id": "550e8400-e29b-41d4-a716-446655440001",
                         "projectId": "123e4567-e89b-12d3-a456-426614174000",
                         "label": "development-key-1",
-                        "algorithm": "RSA",
+                        "algorithm": "RS256",
                         "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA5g6xh6m3iLtUfOqn/W52\n-----END PUBLIC KEY-----\n",
                         "active": false,
                         "createTime": "2024-01-10T08:15:00Z",
                         "updateTime": "2024-01-12T14:20:00Z"
+                      },
+                      {
+                        "id": "550e8400-e29b-41d4-a716-446655440002",
+                        "projectId": "123e4567-e89b-12d3-a456-426614174000",
+                        "label": "production-key-2",
+                        "algorithm": "HS256",
+                        "publicKeyPem": "",
+                        "active": true,
+                        "createTime": "2024-01-16T09:00:00Z",
+                        "updateTime": "2024-01-16T09:00:00Z"
                       }
                     ]
                   },
@@ -78415,7 +78489,7 @@
     "/projects/{projectIdOrName}/jwt-keys/{keyId}": {
       "get": {
         "summary": "Get a specific JWT key",
-        "description": "Retrieves a specific JWT key by its ID within the specified project",
+        "description": "Retrieves a specific JWT key by its ID within the specified project. The secret of an `HS256` key is never returned.",
         "operationId": "getJWTKey",
         "tags": [
           "JWT Key"
@@ -78477,15 +78551,28 @@
                     },
                     "algorithm": {
                       "type": "string",
-                      "description": "The cryptographic algorithm used",
+                      "description": "The algorithm that JWTs signed with this key use",
                       "enum": [
-                        "RSA"
+                        "ML-DSA-65",
+                        "ML-DSA-87",
+                        "ML-DSA-44",
+                        "HS256",
+                        "Ed25519",
+                        "ES256",
+                        "ES384",
+                        "ES512",
+                        "PS256",
+                        "PS384",
+                        "PS512",
+                        "RS256",
+                        "RS384",
+                        "RS512"
                       ],
-                      "example": "RSA"
+                      "example": "RS256"
                     },
                     "publicKeyPem": {
                       "type": "string",
-                      "description": "RSA public key in PEM format",
+                      "description": "Public key in PEM format. Empty for `HS256` keys, whose secret is never returned.",
                       "format": "pem",
                       "example": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4f5wg5l2hKsTeNem/V41\n-----END PUBLIC KEY-----\n"
                     },
@@ -78515,7 +78602,7 @@
                       "id": "550e8400-e29b-41d4-a716-446655440000",
                       "projectId": "123e4567-e89b-12d3-a456-426614174000",
                       "label": "production-key-1",
-                      "algorithm": "RSA",
+                      "algorithm": "RS256",
                       "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4f5wg5l2hKsTeNem/V41\n-----END PUBLIC KEY-----\n",
                       "active": true,
                       "createTime": "2024-01-15T10:30:00Z",
@@ -78812,7 +78899,7 @@
       },
       "patch": {
         "summary": "Update a JWT key",
-        "description": "Updates specific fields of a JWT key using field masks. Currently supports updating the 'active' status and 'name' field.",
+        "description": "Updates specific fields of a JWT key using field masks. Currently supports updating 'active' and 'label'. The key itself can't be changed.",
         "operationId": "updateJWTKey",
         "tags": [
           "JWT Key"
@@ -78850,7 +78937,7 @@
                 "properties": {
                   "updateMask": {
                     "type": "array",
-                    "description": "List of field paths to update (currently supports 'active' and 'name')",
+                    "description": "List of field paths to update (currently supports 'active' and 'label')",
                     "items": {
                       "type": "string",
                       "enum": [
@@ -78882,7 +78969,7 @@
                     },
                     "example": {
                       "active": false,
-                      "name": "updated-key-name"
+                      "label": "updated-key-name"
                     }
                   }
                 }
@@ -78903,23 +78990,23 @@
                   "summary": "Rename a JWT key",
                   "value": {
                     "updateMask": [
-                      "name"
+                      "label"
                     ],
                     "jwtKey": {
-                      "name": "updated-key-name"
+                      "label": "updated-key-name"
                     }
                   }
                 },
                 "updateMultiple": {
-                  "summary": "Update both name and active status",
+                  "summary": "Update both label and active status",
                   "value": {
                     "updateMask": [
                       "active",
-                      "name"
+                      "label"
                     ],
                     "jwtKey": {
                       "active": false,
-                      "name": "deprecated-key"
+                      "label": "deprecated-key"
                     }
                   }
                 }
@@ -78964,15 +79051,28 @@
                     },
                     "algorithm": {
                       "type": "string",
-                      "description": "The cryptographic algorithm used",
+                      "description": "The algorithm that JWTs signed with this key use",
                       "enum": [
-                        "RSA"
+                        "ML-DSA-65",
+                        "ML-DSA-87",
+                        "ML-DSA-44",
+                        "HS256",
+                        "Ed25519",
+                        "ES256",
+                        "ES384",
+                        "ES512",
+                        "PS256",
+                        "PS384",
+                        "PS512",
+                        "RS256",
+                        "RS384",
+                        "RS512"
                       ],
-                      "example": "RSA"
+                      "example": "RS256"
                     },
                     "publicKeyPem": {
                       "type": "string",
-                      "description": "RSA public key in PEM format",
+                      "description": "Public key in PEM format. Empty for `HS256` keys, whose secret is never returned.",
                       "format": "pem",
                       "example": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4f5wg5l2hKsTeNem/V41\n-----END PUBLIC KEY-----\n"
                     },
@@ -79002,7 +79102,7 @@
                       "id": "550e8400-e29b-41d4-a716-446655440000",
                       "projectId": "123e4567-e89b-12d3-a456-426614174000",
                       "label": "updated-key-name",
-                      "algorithm": "RSA",
+                      "algorithm": "RS256",
                       "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4f5wg5l2hKsTeNem/V41\n-----END PUBLIC KEY-----\n",
                       "active": false,
                       "createTime": "2024-01-15T10:30:00Z",
@@ -79153,7 +79253,7 @@
                       "title": "Bad Request",
                       "status": 400,
                       "detail": "Invalid update mask",
-                      "remedy": "Allowed masks: 'active' and 'name'"
+                      "remedy": "Allowed masks: 'active' and 'label'"
                     }
                   }
                 }
@@ -91708,8 +91808,7 @@
                               "properties": {
                                 "inheritFieldsAndMappings": {
                                   "type": "boolean",
-                                  "nullable": true,
-                                  "description": "Whether to inherit fields and mappings from the read config. When omitted, the integration's `inheritFieldsAndMapping` from amp.yaml is used. If true, fields and mappings come from the matching read config object. If false, nothing is inherited from the read config.",
+                                  "description": "Whether to inherit fields and mappings from the read config. When omitted, defers to what's specified in amp.yaml. If it is also not specified in amp.yaml, then it defaults to true.\n",
                                   "example": true
                                 },
                                 "objectName": {
@@ -91890,8 +91989,7 @@
                                   "properties": {
                                     "inheritFieldsAndMappings": {
                                       "type": "boolean",
-                                      "nullable": true,
-                                      "description": "Whether to inherit fields and mappings from the read config. When omitted, the integration's `inheritFieldsAndMapping` from amp.yaml is used. If true, fields and mappings come from the matching read config object. If false, nothing is inherited from the read config.",
+                                      "description": "Whether to inherit fields and mappings from the read config. When omitted, defers to what's specified in amp.yaml. If it is also not specified in amp.yaml, then it defaults to true.\n",
                                       "example": true
                                     },
                                     "objectName": {
@@ -94256,10 +94354,10 @@
       },
       "CreateJWTKeyRequest": {
         "type": "object",
+        "description": "Send `secret` when `algorithm` is `HS256`, and `publicKeyPem` for every other algorithm.",
         "required": [
           "label",
-          "algorithm",
-          "publicKeyPem"
+          "algorithm"
         ],
         "properties": {
           "label": {
@@ -94271,17 +94369,37 @@
           },
           "algorithm": {
             "type": "string",
-            "description": "The cryptographic JWT signing algorithm (currently only RS256 is supported)",
+            "description": "The algorithm you sign your JWTs with. We recommend `ML-DSA-65` if your JWT library supports it.\nOnly the `ML-DSA` algorithms and `HS256` are post-quantum: the others can be broken by a large\nenough quantum computer.\n",
             "enum": [
-              "RS256"
+              "ML-DSA-65",
+              "ML-DSA-87",
+              "ML-DSA-44",
+              "HS256",
+              "Ed25519",
+              "ES256",
+              "ES384",
+              "ES512",
+              "PS256",
+              "PS384",
+              "PS512",
+              "RS256",
+              "RS384",
+              "RS512"
             ],
-            "example": "RS256"
+            "example": "ML-DSA-65"
           },
           "publicKeyPem": {
             "type": "string",
-            "description": "RSA public key in PEM format for JWT signature verification",
+            "description": "Public key in PEM format (`BEGIN PUBLIC KEY`) that your JWTs are verified with. Required for every\nalgorithm except `HS256`, which doesn't accept it. The key must be of the kind the algorithm uses.\nRSA keys (`RS*` and `PS*`) must have at least 2048 bits, and must be ordinary RSA keys, not ones\nrestricted to RSA-PSS.\n",
             "format": "pem",
             "example": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4f5wg5l2hKsTeNem/V41\nfGnJm6gOdrj8ym3rFkEjWT2btf2QisEgQG5WQwTfEUvUNR8JW5FQ0mKJ5I4LhXq6\nV5gN6kSKs2cUdD8Ky7Lj7kqn6I3l3r3F2fK9MFjZ8tU5z4z4yHdF6W2C3k5vf3f\n-----END PUBLIC KEY-----\n"
+          },
+          "secret": {
+            "type": "string",
+            "writeOnly": true,
+            "description": "The secret you sign `HS256` JWTs with. Required for `HS256`; no other algorithm accepts it. It must\nbe at least 32 bytes long and can't start or end with whitespace. Its bytes are used exactly as you\nsend them: a base64 or hex string is not decoded. Ampersand stores it encrypted and never returns\nit, so save it in your secret manager.\n",
+            "minLength": 32,
+            "example": "<a random string of 32 bytes or more>"
           }
         }
       },
@@ -94331,15 +94449,28 @@
           },
           "algorithm": {
             "type": "string",
-            "description": "The cryptographic algorithm used",
+            "description": "The algorithm that JWTs signed with this key use",
             "enum": [
-              "RSA"
+              "ML-DSA-65",
+              "ML-DSA-87",
+              "ML-DSA-44",
+              "HS256",
+              "Ed25519",
+              "ES256",
+              "ES384",
+              "ES512",
+              "PS256",
+              "PS384",
+              "PS512",
+              "RS256",
+              "RS384",
+              "RS512"
             ],
-            "example": "RSA"
+            "example": "RS256"
           },
           "publicKeyPem": {
             "type": "string",
-            "description": "RSA public key in PEM format",
+            "description": "Public key in PEM format. Empty for `HS256` keys, whose secret is never returned.",
             "format": "pem",
             "example": "-----BEGIN PUBLIC KEY-----\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA4f5wg5l2hKsTeNem/V41\n-----END PUBLIC KEY-----\n"
           },
@@ -94371,7 +94502,7 @@
         "properties": {
           "updateMask": {
             "type": "array",
-            "description": "List of field paths to update (currently supports 'active' and 'name')",
+            "description": "List of field paths to update (currently supports 'active' and 'label')",
             "items": {
               "type": "string",
               "enum": [
@@ -94403,7 +94534,7 @@
             },
             "example": {
               "active": false,
-              "name": "updated-key-name"
+              "label": "updated-key-name"
             }
           }
         }
