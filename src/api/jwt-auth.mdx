@@ -5,7 +5,7 @@ description: "Generate an RSA key pair, register the public key with Ampersand, 
 
 This guide explains how to generate and use JWTs for authentication, so that you can securely interact with Ampersand APIs from your frontend and your customers will only have access to their own Ampersand installations.
 
-When you first start using Ampersand's [prebuilt UI components](/embeddable-ui-components) or [headless UI](/headless), using a frontend API key is convenient since it does not require you to implement any server logic. However, as you move into production, we recommend that you stop using frontend API keys and start using JWT authentication for better security.
+When you first start using Ampersand's [prebuilt UI components](/embeddable-ui-components) or [headless UI](/headless), a frontend (**UI Library**) API key is convenient since it does not require you to implement any server logic. Use it only in development projects. For every production workload that calls Ampersand from a browser, Ampersand strongly recommends JWT authentication: each JWT is short-lived and limited to one user's own data. To see what to use where, and why a **Server or CLI** API key must never be in frontend code, see [Access via API key](/api/key-auth#choose-what-to-use).
 
 <Warning>
 Do not do JWT signing in the frontend. It invalidates the security model.

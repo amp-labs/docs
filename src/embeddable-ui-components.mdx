@@ -39,12 +39,12 @@ const options = {
   project: 'PROJECT', // Your Ampersand project name or ID
 
   // Pick one of the following authentication methods:
-  apiKey: 'API_KEY',  // Ampersand API key (simple)
-  // OR 
-  getToken: async ({consumerRef, groupRef}) => {  // JWT Authentication (advanced)
+  getToken: async ({consumerRef, groupRef}) => {  // JWT Authentication (recommended for production)
     // Custom logic to fetch JWT token from your backend, e.g.
     return await getTokenFromMyBackend(consumerRef, groupRef);
   },
+  // OR 
+  apiKey: 'API_KEY',  // Ampersand API key (development only)
 };
 
 function App() {
@@ -60,15 +60,9 @@ function App() {
 
 The `AmpersandProvider` supports two authentication methods through the `options` parameter. Only one method can be used at a time.
 
-#### API key authentication
-
-When you are first developing integrations with Ampersand, API keys are a quick way to get started.
-
-You can create an API key on the [API keys page](https://dashboard.withampersand.com/projects/_/api-keys) of your Ampersand Dashboard. Select "UI Library" for "Where will you use the API key?"
-
 #### JWT authentication
 
-When you are ready to ship your integrations to production, we highly recommend that you move to JWT authentication, as it is more secure than using API keys in the frontend. JWT tokens are time-bound and also enforce that your users only have access to their own integration data.
+JWT authentication is the recommended method for production. JWT tokens are time-bound and also enforce that your users only have access to their own integration data.
 
 ```tsx
 const options = {
@@ -86,6 +80,16 @@ return (
 ```
 
 The `getToken` function should return a promise that resolves to a valid JWT token by making a call to your backend. For detailed information on how to generate JWT tokens, see [JWT Authentication](/api/jwt-auth).
+
+#### API key authentication
+
+<Warning>
+API key authentication is for development projects only. Don't use it in production. See [Access via API key](/api/key-auth#choose-what-to-use) to learn why.
+</Warning>
+
+When you are first developing integrations with Ampersand, API keys are a quick way to get started.
+
+You can create an API key on the [API keys page](https://dashboard.withampersand.com/projects/_/api-keys) of your Ampersand Dashboard. Select "UI Library" for "Where will you use the API key?"
 
 ## Components
 

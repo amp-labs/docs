@@ -59,13 +59,13 @@ const options = {
   project: 'PROJECT', // Your Ampersand project name or ID
 
   // Pick one of the following authentication methods.
-  apiKey: 'API_KEY',  // Ampersand API key (simple)
-  // OR 
-  getToken: async ({consumerRef, groupRef}) => {  // JWT Authentication (advanced)
+  getToken: async ({consumerRef, groupRef}) => {  // JWT Authentication (recommended for production)
     // Custom logic to fetch JWT token from your backend, e.g.
     return await getTokenFromMyBackend(consumerRef, groupRef);
     // See https://docs.ampersand.ai/api/jwt-auth
   },
+  // OR 
+  apiKey: 'API_KEY',  // Ampersand API key (development only)
 };
 
 // Define variables that will be used for this code snippet and
