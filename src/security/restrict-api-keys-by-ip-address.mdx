@@ -28,7 +28,7 @@ To find the address, run this command in each of those places:
 curl -4 https://checkip.amazonaws.com
 ```
 
-Requests to the Ampersand API go over IPv4, so use the IPv4 address. A private address, such as one that starts with `10.` or `192.168.`, doesn't work.
+Requests to the Ampersand API go over IPv4, so use the IPv4 address. A private address, such as one that starts with `10.` or `192.168.`, is not accepted.
 
 <Warning>
 Each address must stay the same over time. Many serverless platforms, autoscaling groups, and CI/CD services change their outgoing address. Before you restrict the project's keys, send that traffic through something with a fixed address, such as a NAT gateway.
@@ -45,7 +45,7 @@ You must be a project editor, a project owner, or an organization owner to see o
 3. Check that the list has every address you need. As soon as the change applies, requests from any other address are rejected.
 4. Click **Save changes**. The change takes up to a minute to apply.
 
-Each entry must be one exact IPv4 or IPv6 address, such as `203.0.113.7`. Ranges such as `203.0.113.0/24`, ports, and hostnames are not accepted.
+Each entry must be one exact, public IPv4 or IPv6 address, such as `203.0.113.7`. Ranges such as `203.0.113.0/24`, ports, and hostnames are not accepted.
 
 ## Check that it works
 
