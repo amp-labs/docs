@@ -1,0 +1,71 @@
+---
+title: "Restrict API keys by IP address"
+description: "Choose the IP addresses that a project's Server or CLI API keys work from. Ampersand rejects requests with those keys from any other address."
+---
+
+By default, a **Server or CLI** [API key](/api/key-auth) works from any IP address. You can give each project a list of the IP addresses that your backend and CI/CD use. Ampersand then rejects requests that use one of the project's **Server or CLI** API keys from any other address.
+
+The list applies to all of the project's **Server or CLI** API keys. While the list is empty, they work from any address.
+
+## What the list applies to
+
+| How the request is authenticated | Does the list apply? |
+| --- | --- |
+| **Server or CLI** API key, including in the [CLI](/cli/overview) and CI/CD | Yes |
+| **UI Library** API key | No |
+| [JWT](/api/jwt-auth) | No |
+| Signing in to the Ampersand Dashboard, or to the CLI with `amp login` | No |
+
+The list only covers requests that you send to Ampersand. For the addresses that Ampersand sends requests from, see [Outgoing IP addresses](/security/outgoing-ip-addresses).
+
+## Find your IP addresses
+
+Add the public IP address of everything that uses one of the project's **Server or CLI** API keys, such as your backend servers, scheduled jobs, CI/CD pipelines, and any computer where you run the CLI with an API key.
+
+To find the address, run this command in each of those places:
+
+```bash
+curl -4 https://checkip.amazonaws.com
+```
+
+Requests to the Ampersand API go over IPv4, so use the IPv4 address. A private address, such as one that starts with `10.` or `192.168.`, doesn't work.
+
+<Warning>
+Each address must stay the same over time. Many serverless platforms, autoscaling groups, and CI/CD services change their outgoing address. Before you restrict the project's keys, send that traffic through something with a fixed address, such as a NAT gateway.
+
+For example, standard GitHub-hosted runners don't have a fixed address. Use a self-hosted runner or a [larger runner with a static IP address](https://docs.github.com/en/actions/reference/runners/larger-runners) instead.
+</Warning>
+
+## Add IP addresses
+
+You must be a project editor, a project owner, or an organization owner to see or change the list.
+
+1. Go to the [IP addresses page](https://dashboard.withampersand.com/projects/_/ip-addresses) on the Ampersand Dashboard.
+2. Enter an address under **Add an IP address** and click **Add**. Repeat this for each address.
+3. Check that the list has every address you need. As soon as the change applies, requests from any other address are rejected.
+4. Click **Save changes**. The change takes up to a minute to apply.
+
+Each entry must be one exact IPv4 or IPv6 address, such as `203.0.113.7`. Ranges such as `203.0.113.0/24`, ports, and hostnames are not accepted.
+
+## Check that it works
+
+Run this from a server whose address is on the list. Replace `<project>` with your project's name or ID and `<api-key>` with a **Server or CLI** API key:
+
+```bash
+curl -i https://api.ampersand.ai/v1/projects/<project> \
+  -H "X-Api-Key: <api-key>"
+```
+
+The response is `200`. From an address that isn't on the list, the same request gets a `403`.
+
+## Remove the restriction
+
+Remove every address from the list and click **Save changes**. Within a minute, the project's **Server or CLI** API keys work from any address again.
+
+## Troubleshooting
+
+If requests with a **Server or CLI** API key start to get a `403`, check whether their address is on the list. The response is the same as for any API key that isn't authorized, so it doesn't mention the IP address.
+
+1. Run the command in [Find your IP addresses](#find-your-ip-addresses) where the request comes from.
+2. Compare the result with the list on the [IP addresses page](https://dashboard.withampersand.com/projects/_/ip-addresses). You can always open the page to fix the list, because the list doesn't apply to the Dashboard.
+3. If you just changed the list, wait a minute and try again.

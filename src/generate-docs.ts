@@ -463,6 +463,7 @@ const baseConfig = {
       group: "Security",
       pages: [
         "security/overview",
+        "security/restrict-api-keys-by-ip-address",
         "security/outgoing-ip-addresses"
       ]
     },
