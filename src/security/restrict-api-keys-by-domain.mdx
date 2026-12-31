@@ -26,9 +26,11 @@ Each entry must be one of these:
 | --- | --- |
 | `app.example.com` | Web pages on `app.example.com` only |
 | `*.example.com` | Web pages on every subdomain of `example.com`, such as `app.example.com` and `eu.app.example.com`, but not on `example.com` itself |
-| `localhost` | Web pages that you run on your own computer at `localhost` |
+| `localhost` | Web pages that you run on your own computer at `localhost`. Only for development projects |
 
 The scheme and the port don't matter: `localhost` allows both `http://localhost:3000` and `https://localhost:5173`. Leave them out of the entry, and leave out the path too. IP addresses, such as `127.0.0.1`, are not accepted.
+
+A production project can't list `localhost` or names that end in `.localhost`. Use a [development project](/dev-and-prod-environments) to develop on your computer. You can see a project's environment under **Environment** on its [settings page](https://dashboard.withampersand.com/projects/_/settings). If your development project shows **Production** there, contact us to change it.
 
 A wildcard for domains that anybody can register, such as `*.co.uk` or `*.vercel.app`, is not accepted. Add your own domain there instead, such as `my-app.vercel.app`.
 
