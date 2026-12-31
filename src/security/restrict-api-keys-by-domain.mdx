@@ -1,0 +1,60 @@
+---
+title: "Restrict API keys by domain"
+description: "On the Dashboard, choose the domains that a project's UI Library API keys work from. Ampersand rejects requests with those keys from web pages on any other domain."
+---
+
+By default, a **UI Library** [API key](/api/key-auth) works from web pages on any domain. On the [Domains page](https://dashboard.withampersand.com/projects/_/domains) of the Ampersand Dashboard, you can give each project a list of the domains that your app runs on. Ampersand then rejects requests that use one of the project's **UI Library** API keys from a web page on any other domain.
+
+The list applies to all of the project's **UI Library** API keys. While the list is empty, they work from any domain.
+
+<Warning>
+The list stops other websites from using your key in their visitors' browsers. It doesn't stop a script or a server, which can claim to be on any domain. For production frontends, use [JWT authentication](/api/jwt-auth) instead of a **UI Library** API key.
+</Warning>
+
+## Add domains
+
+You must be a project editor, a project owner, or an organization owner to see or change the list. You can only do this on the Dashboard, not with an API key.
+
+1. Go to the [Domains page](https://dashboard.withampersand.com/projects/_/domains) on the Ampersand Dashboard.
+2. Enter a domain under **Add a domain** and click **Add**. Repeat this for each one.
+3. Check that the list has every domain that your app runs on, including staging and preview deployments. As soon as the change applies, requests from any other domain are rejected.
+4. Click **Save changes**. The change takes up to a minute to apply.
+
+Each entry must be one of these:
+
+| Entry | What it allows |
+| --- | --- |
+| `app.example.com` | Web pages on `app.example.com` only |
+| `*.example.com` | Web pages on every subdomain of `example.com`, such as `app.example.com` and `eu.app.example.com`, but not on `example.com` itself |
+| `localhost` | Web pages that you run on your own computer at `localhost` |
+
+The scheme and the port don't matter: `localhost` allows both `http://localhost:3000` and `https://localhost:5173`. Leave them out of the entry, and leave out the path too. IP addresses, such as `127.0.0.1`, are not accepted.
+
+A wildcard for domains that anybody can register, such as `*.co.uk` or `*.vercel.app`, is not accepted. Add your own domain there instead, such as `my-app.vercel.app`.
+
+## What the list applies to
+
+| How the request is authenticated | Does the list apply? |
+| --- | --- |
+| **UI Library** API key | Yes |
+| **Server or CLI** API key | No. See [Restrict API keys by IP address](/security/restrict-api-keys-by-ip-address) |
+| [JWT](/api/jwt-auth) | No |
+| Signing in to the Ampersand Dashboard, or to the CLI with `amp login` | No |
+
+Ampersand reads the domain from the `Origin` header, which browsers add to requests. Once the list has a domain, requests without that header are rejected too, such as requests with a **UI Library** API key from a server or a native mobile app.
+
+## Check that it works
+
+Open your app on a domain that is on the list, and check that the Ampersand components load. On a domain that isn't on the list, their requests get a `403`.
+
+## Remove the restriction
+
+Remove every entry from the list and click **Save changes**. Within a minute, the project's **UI Library** API keys work from any domain again.
+
+## Troubleshooting
+
+If requests with a **UI Library** API key start to get a `403`, check whether the page's domain is on the list. The response is the same as for any API key that isn't authorized, so it doesn't mention the domain.
+
+1. In the browser's developer tools, open the failed request and find the `Origin` request header.
+2. Compare its domain with the list on the [Domains page](https://dashboard.withampersand.com/projects/_/domains). `example.com` and `www.example.com` are different domains, so add both if your app runs on both. If the header is `null`, the page runs in a sandboxed frame or from a local file, and no entry can allow it.
+3. If you just changed the list, wait a minute and try again.
