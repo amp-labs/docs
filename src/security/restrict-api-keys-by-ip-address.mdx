@@ -1,9 +1,9 @@
 ---
 title: "Restrict API keys by IP address"
-description: "On the Dashboard, choose the IP addresses that a project's Server or CLI API keys work from. Ampersand rejects requests with those keys from any other address."
+description: "On the Dashboard, choose the IP addresses and ranges that a project's Server or CLI API keys work from. Ampersand rejects requests with those keys from any other address."
 ---
 
-By default, a **Server or CLI** [API key](/api/key-auth) works from any IP address. On the [IP addresses page](https://dashboard.withampersand.com/projects/_/ip-addresses) of the Ampersand Dashboard, you can give each project a list of the IP addresses that your backend and CI/CD use. Ampersand then rejects requests that use one of the project's **Server or CLI** API keys from any other address.
+By default, a **Server or CLI** [API key](/api/key-auth) works from any IP address. On the [IP addresses page](https://dashboard.withampersand.com/projects/_/ip-addresses) of the Ampersand Dashboard, you can give each project a list of the IP addresses and ranges that your backend and CI/CD use. Ampersand then rejects requests that use one of the project's **Server or CLI** API keys from any other address.
 
 The list applies to all of the project's **Server or CLI** API keys. While the list is empty, they work from any address.
 
@@ -12,11 +12,20 @@ The list applies to all of the project's **Server or CLI** API keys. While the l
 You must be a project editor, a project owner, or an organization owner to see or change the list. You can only do this on the Dashboard, not with an API key.
 
 1. Go to the [IP addresses page](https://dashboard.withampersand.com/projects/_/ip-addresses) on the Ampersand Dashboard.
-2. Enter an address under **Add an IP address** and click **Add**. Repeat this for each address. If you don't know your addresses, see [Find your IP addresses](#find-your-ip-addresses).
+2. Enter an address or a range under **Add an IP address or range** and click **Add**. Repeat this for each one. If you don't know your addresses, see [Find your IP addresses](#find-your-ip-addresses).
 3. Check that the list has every address you need. As soon as the change applies, requests from any other address are rejected.
 4. Click **Save changes**. The change takes up to a minute to apply.
 
-Each entry must be one exact, public IPv4 or IPv6 address, such as `203.0.113.7`. Ranges such as `203.0.113.0/24`, ports, and hostnames are not accepted.
+Each entry must be one of these:
+
+- **An address:** a public IPv4 or IPv6 address, such as `203.0.113.7`.
+- **A range:** public IPv4 or IPv6 addresses in CIDR notation, such as `203.0.113.0/24` for the addresses from `203.0.113.0` to `203.0.113.255`. The address before the slash must be the first one of the range, so `203.0.113.7/24` is not accepted.
+
+Ports, hostnames, and ranges in other notations, such as `203.0.113.1-203.0.113.9`, are not accepted.
+
+<Warning>
+Only add a range if all of its addresses are yours. The project's **Server or CLI** API keys work from every address in it. For example, don't add a range that your cloud provider shares between its customers.
+</Warning>
 
 ## Find your IP addresses
 
@@ -60,11 +69,11 @@ The response is `200`. From an address that isn't on the list, the same request 
 
 ## Remove the restriction
 
-Remove every address from the list and click **Save changes**. Within a minute, the project's **Server or CLI** API keys work from any address again.
+Remove every entry from the list and click **Save changes**. Within a minute, the project's **Server or CLI** API keys work from any address again.
 
 ## Troubleshooting
 
-If requests with a **Server or CLI** API key start to get a `403`, check whether their address is on the list. The response is the same as for any API key that isn't authorized, so it doesn't mention the IP address.
+If requests with a **Server or CLI** API key start to get a `403`, check whether their address is on the list or in a range on it. The response is the same as for any API key that isn't authorized, so it doesn't mention the IP address.
 
 1. Run the command in [Find your IP addresses](#find-your-ip-addresses) where the request comes from.
 2. Compare the result with the list on the [IP addresses page](https://dashboard.withampersand.com/projects/_/ip-addresses). You can always open the page to fix the list, because the list doesn't apply to the Dashboard.
