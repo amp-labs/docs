@@ -464,6 +464,7 @@ const baseConfig = {
       pages: [
         "security/overview",
         "security/restrict-api-keys-by-ip-address",
+        "security/restrict-api-keys-by-domain",
         "security/outgoing-ip-addresses"
       ]
     },
